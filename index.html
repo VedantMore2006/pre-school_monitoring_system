@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Preschool Spatial Monitoring System - Day 1 MVP</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <div class="logo-badge">
+          <span class="logo-icon">👁</span>
+          <span class="logo-text">Preschool Spatial AI</span>
+        </div>
+        <span class="badge tag-day1">Day 1 MVP</span>
+      </div>
+
+      <!-- Tunnel Connection Bar -->
+      <div class="tunnel-bar">
+        <div class="tunnel-status-indicator" id="tunnelStatusDot"></div>
+        <input 
+          type="url" 
+          id="tunnelUrlInput" 
+          placeholder="Enter Cloudflare Tunnel URL (e.g. https://xxxx.trycloudflare.com)" 
+          spellcheck="false"
+        >
+        <button id="connectTunnelBtn" class="btn btn-secondary">Connect</button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace-grid">
+      <!-- Left Column: Input & Controls -->
+      <section class="panel panel-left">
+        <div class="panel-header">
+          <h2>1. Video Upload & Config</h2>
+          <span class="status-chip" id="connectionStatusChip">Disconnected</span>
+        </div>
+
+        <div class="panel-content">
+          <!-- Drop Zone -->
+          <div class="drop-zone" id="dropZone">
+            <input type="file" id="videoFileInput" accept="video/mp4,video/avi,video/mov,video/mkv,video/webm" hidden>
+            <div class="drop-zone-icon">📹</div>
+            <p class="drop-zone-text"><strong>Drag & drop classroom video</strong> or click to browse</p>
+            <p class="drop-zone-hint">Supports MP4, AVI, MOV, MKV (Recommended: 720p/1080p clips)</p>
+          </div>
+
+          <!-- File Info Card -->
+          <div class="file-card hidden" id="fileCard">
+            <div class="file-icon">🎬</div>
+            <div class="file-details">
+              <span class="file-name" id="fileName">classroom_sample.mp4</span>
+              <span class="file-size" id="fileSize">24.5 MB</span>
+            </div>
+            <button class="btn-icon" id="clearFileBtn" title="Remove video">✕</button>
+          </div>
+
+          <!-- Upload Progress -->
+          <div class="progress-block hidden" id="uploadProgressBlock">
+            <div class="progress-labels">
+              <span>Uploading to Colab...</span>
+              <span id="uploadProgressPercent">0%</span>
+            </div>
+            <div class="progress-bar-track">
+              <div class="progress-bar-fill" id="uploadProgressBar" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <!-- Processing Progress -->
+          <div class="progress-block hidden" id="processProgressBlock">
+            <div class="progress-labels">
+              <span id="processStatusLabel">CV Processing (YOLO Pose + ByteTrack)...</span>
+              <span id="processProgressPercent">0%</span>
+            </div>
+            <div class="progress-bar-track">
+              <div class="progress-bar-fill progress-glow" id="processProgressBar" style="width: 0%;"></div>
+            </div>
+            <div class="progress-stats">
+              <span id="processFrameCount">Frame: 0 / 0</span>
+              <span id="processFps">Speed: -- fps</span>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="action-row">
+            <button id="startProcessBtn" class="btn btn-primary" disabled>
+              <span class="btn-icon-text">⚡</span> Run CV Pipeline
+            </button>
+            <button id="cancelProcessBtn" class="btn btn-danger hidden">
+              Cancel Task
+            </button>
+          </div>
+
+          <!-- Pipeline Architecture Card -->
+          <div class="info-card">
+            <div class="info-card-header">Modular Architecture</div>
+            <ul class="pipeline-steps">
+              <li><span class="step-num">01</span> YOLOv8x-Pose keypoint & bounding box extraction</li>
+              <li><span class="step-num">02</span> ByteTrack multi-object persistent tracking</li>
+              <li><span class="step-num">03</span> Height ratio + torso scale adult vs kid classifier</li>
+              <li><span class="step-num">04</span> H.264 high-efficiency video re-encoding</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Output & Live Analytics -->
+      <section class="panel panel-right">
+        <div class="panel-header">
+          <h2>2. Annotated Preview & Analytics</h2>
+          <div class="panel-actions">
+            <a id="downloadVideoBtn" class="btn btn-accent hidden" download="annotated_preschool.mp4">
+              <span>⬇</span> Download Processed Video
+            </a>
+          </div>
+        </div>
+
+        <div class="panel-content preview-content">
+          <!-- Video Player Display Container -->
+          <div class="video-preview-wrapper" id="videoPreviewWrapper">
+            <!-- Empty Placeholder -->
+            <div class="empty-preview-placeholder" id="emptyPlaceholder">
+              <div class="placeholder-icon">📺</div>
+              <h3>No Processed Video Available</h3>
+              <p>Upload a classroom video clip and run the pipeline to view real-time tracks, keypoints, and spatial counts.</p>
+            </div>
+
+            <!-- Active Video Player -->
+            <video id="annotatedVideoPlayer" controls playsinline class="hidden"></video>
+          </div>
+
+          <!-- Live Count & Telemetry Metrics Cards -->
+          <div class="metrics-grid">
+            <div class="metric-card card-kids">
+              <div class="metric-header">
+                <span class="metric-title">Detected Kids</span>
+                <span class="metric-pill pill-kids">Active Track</span>
+              </div>
+              <div class="metric-value" id="kidsCountVal">--</div>
+              <div class="metric-footer" id="kidsSubtitle">Cumulative unique students</div>
+            </div>
+
+            <div class="metric-card card-adults">
+              <div class="metric-header">
+                <span class="metric-title">Detected Adults</span>
+                <span class="metric-pill pill-adults">Staff / Faculty</span>
+              </div>
+              <div class="metric-value" id="adultsCountVal">--</div>
+              <div class="metric-footer" id="adultsSubtitle">Cumulative unique staff</div>
+            </div>
+
+            <div class="metric-card card-frames">
+              <div class="metric-header">
+                <span class="metric-title">Total Frames</span>
+                <span class="metric-pill">Processed</span>
+              </div>
+              <div class="metric-value" id="totalFramesVal">--</div>
+              <div class="metric-footer" id="processingTimeVal">Runtime: -- s</div>
+            </div>
+          </div>
+
+          <!-- Live Pipeline Logs Terminal -->
+          <div class="terminal-card">
+            <div class="terminal-header">
+              <span class="terminal-title">System & Processing Logs</span>
+              <button class="terminal-clear-btn" id="clearLogsBtn">Clear</button>
+            </div>
+            <div class="terminal-body" id="logTerminal">
+              <div class="log-line log-info"><span class="log-ts">[SYSTEM]</span> Frontend initialized. Ready to connect to Google Colab backend.</div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
