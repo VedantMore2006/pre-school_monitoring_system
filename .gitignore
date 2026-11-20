@@ -1,0 +1,65 @@
+# Python bytecode & cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyc
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+env*/
+.conda/
+
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+
+# Packaging / build outputs
+build/
+dist/
+*.egg-info/
+.eggs/
+wheels/
+*.whl
+
+# Testing & coverage
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+coverage.xml
+nosetests.xml
+
+# Jupyter Notebooks
+.ipynb_checkpoints/
+
+# Logs
+*.log
+logs/
+
+# Operating System files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDEs and Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Temporary & backup files
+*.tmp
+*.bak
+
+# Media & data outputs (large files)
+*.mp4
+*.avi
+*.mov
+*.mkv
