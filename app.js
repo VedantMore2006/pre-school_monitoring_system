@@ -332,6 +332,12 @@ function handleTaskStatusUpdate(data) {
     elements.processStatusLabel.textContent = message || 'Processing frames...';
     setProcessingProgress(progress || 0, current_frame || 0, total_frames || 0, fps || 0);
 
+    // Live log special milestone phases (e.g. ffmpeg re-encoding)
+    if (message && message.includes('Re-encoding') && !state._loggedEncoding) {
+      appendLog('Frame processing complete. Re-encoding video to browser-streamable H.264 (please wait a few seconds)...', 'info');
+      state._loggedEncoding = true;
+    }
+
     // Live update metrics if available in intermediate payload
     if (data.live_counts) {
       elements.kidsCountVal.textContent = data.live_counts.kids ?? '--';
