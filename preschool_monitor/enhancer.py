@@ -5,14 +5,14 @@ from typing import List, Tuple, Any
 from .tracker import is_wall_drawing_or_chart
 
 
-def apply_clahe_if_dark(frame: np.ndarray, dark_thresh: float = 85.0) -> np.ndarray:
-    """Apply gentle LAB-space CLAHE contrast boost if the frame is dark."""
+def apply_clahe_if_dark(frame: np.ndarray, dark_thresh: float = 140.0) -> np.ndarray:
+    """Apply gentle LAB-space CLAHE contrast boost for indoor/uneven lighting."""
     gray_mean = float(np.mean(cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)))
     if gray_mean >= dark_thresh:
         return frame
     lab = cv2.cvtColor(frame, cv2.COLOR_BGR2LAB)
     l, a, b = cv2.split(lab)
-    clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
+    clahe = cv2.createCLAHE(clipLimit=1.5, tileGridSize=(8, 8))
     l2 = clahe.apply(l)
     return cv2.cvtColor(cv2.merge((l2, a, b)), cv2.COLOR_LAB2BGR)
 

@@ -108,7 +108,7 @@ def run_cv_pipeline(task_id: str, input_path: str, output_path: str):
                     detected_roles.append(role)
                     raw_track_tuples.append((int(tid), bbox, role))
 
-            if back_enhancer.has_back_row_motion(frame_infer):
+            if back_enhancer.has_back_row_motion(frame_infer) or (frame_idx % 15 == 0):
                 recovered_back = back_enhancer.enhance_and_detect(model, frame_infer, detected_boxes, device)
                 for r_idx, (rb, rkp) in enumerate(recovered_back):
                     pseudo_tid = 9000 + (frame_idx % 50) * 20 + r_idx
