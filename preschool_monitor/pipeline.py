@@ -1,0 +1,204 @@
+import os
+import json
+import time
+import subprocess
+from typing import Dict, Any
+import cv2
+import numpy as np
+import torch
+from ultralytics import YOLO
+
+from .config import UPLOAD_DIR, OUTPUT_DIR, ensure_bytetrack_config
+from .orientation import detect_best_orientation, apply_rotation
+from .enhancer import MotionGuidedBackRowEnhancer, apply_clahe_if_dark
+from .classifier import PerspectiveRoleClassifier
+from .tracker import SeatedDeskAnchorManager, deduplicate_detections, is_wall_drawing_or_chart
+from .visualizer import draw_annotations
+
+tasks: Dict[str, Dict[str, Any]] = {}
+
+
+def run_cv_pipeline(task_id: str, input_path: str, output_path: str):
+    """Run the full YOLOv8-Pose + ByteTrack + Motion-Guided Back-Row Enhancement pipeline."""
+    bytetrack_cfg = ensure_bytetrack_config()
+    device = 0 if torch.cuda.is_available() else "cpu"
+    model = YOLO("yolov8s-pose.pt")
+
+    cap = cv2.VideoCapture(input_path)
+    ret_test, first_frame = cap.read() if cap.isOpened() else (False, None)
+    if not cap.isOpened() or not ret_test:
+        if cap.isOpened():
+            cap.release()
+        print(f"[Task {task_id}] OpenCV could not decode {input_path}. Transcoding to H.264 via ffmpeg...")
+        fixed_input = os.path.join(UPLOAD_DIR, f"decoded_{task_id}.mp4")
+        subprocess.run(
+            ["ffmpeg", "-y", "-i", input_path, "-c:v", "libx264", "-preset", "fast", "-crf", "20", "-pix_fmt", "yuv420p", fixed_input],
+            check=True,
+        )
+        cap = cv2.VideoCapture(fixed_input)
+        ret_test, first_frame = cap.read() if cap.isOpened() else (False, None)
+        if not cap.isOpened() or not ret_test:
+            tasks[task_id]["status"] = "failed"
+            tasks[task_id]["error"] = "Failed to read input video even after ffmpeg transcode."
+            return
+
+    cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
+    total_frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
+    fps = cap.get(cv2.CAP_PROP_FPS) or 25.0
+
+    # Auto-detect 90-degree rotation on frame 0
+    rotate_code = detect_best_orientation(model, first_frame, device)
+    if rotate_code is not None:
+        print(f"[Task {task_id}] Auto-detected sideways orientation; applying rotation code {rotate_code}.")
+    sample_rot = apply_rotation(first_frame, rotate_code)
+    height, width = sample_rot.shape[:2]
+
+    temp_raw_output = os.path.join(OUTPUT_DIR, f"temp_raw_{task_id}.avi")
+    writer = cv2.VideoWriter(temp_raw_output, cv2.VideoWriter_fourcc(*"MJPG"), fps, (width, height))
+
+    classifier = PerspectiveRoleClassifier()
+    anchor_mgr = SeatedDeskAnchorManager(persistence_frames=75, min_confirm_frames=12)
+    back_enhancer = MotionGuidedBackRowEnhancer(roi_y_ratio=0.48, upscale=2.0, motion_thresh=0.0015)
+
+    frame_kid_counts = []
+    frame_adult_counts = []
+    tasks[task_id].update({"total_frames": total_frames, "current_frame": 0, "progress": 0, "status": "processing"})
+
+    start_time = time.time()
+    frame_idx = 0
+
+    try:
+        while cap.isOpened():
+            if tasks[task_id].get("cancelled", False):
+                tasks[task_id]["status"] = "failed"
+                tasks[task_id]["error"] = "Cancelled by user."
+                return
+
+            ret, frame = cap.read()
+            if not ret:
+                break
+
+            frame = apply_rotation(frame, rotate_code)
+            frame_infer = apply_clahe_if_dark(frame)
+
+            results = model.track(
+                source=frame_infer,
+                classes=[0],
+                conf=0.08,
+                iou=0.45,
+                imgsz=960 if width < 960 else 1080,
+                tracker=bytetrack_cfg,
+                persist=True,
+                device=device,
+                verbose=False,
+            )
+
+            detected_boxes, detected_tids, detected_roles, raw_track_tuples = [], [], [], []
+            if results[0].boxes is not None and results[0].boxes.id is not None:
+                boxes = results[0].boxes.xyxy.cpu().numpy()
+                tids = results[0].boxes.id.cpu().numpy().astype(int)
+                kpts = results[0].keypoints.data.cpu().numpy() if results[0].keypoints is not None else [None] * len(boxes)
+
+                for bbox, tid, kp in zip(boxes, tids, kpts):
+                    if is_wall_drawing_or_chart(bbox, width, height):
+                        continue
+                    role = classifier.classify(int(tid), bbox, kp, height, width)
+                    detected_boxes.append(bbox)
+                    detected_tids.append(int(tid))
+                    detected_roles.append(role)
+                    raw_track_tuples.append((int(tid), bbox, role))
+
+            if back_enhancer.has_back_row_motion(frame_infer):
+                recovered_back = back_enhancer.enhance_and_detect(model, frame_infer, detected_boxes, device)
+                for r_idx, (rb, rkp) in enumerate(recovered_back):
+                    pseudo_tid = 9000 + (frame_idx % 50) * 20 + r_idx
+                    role = classifier.classify(pseudo_tid, rb, rkp, height, width)
+                    detected_boxes.append(rb)
+                    detected_tids.append(pseudo_tid)
+                    detected_roles.append(role)
+
+            for p_tid, p_box, p_role in anchor_mgr.update(raw_track_tuples, width, height):
+                detected_boxes.append(p_box)
+                detected_tids.append(p_tid)
+                detected_roles.append(p_role)
+
+            final_boxes, final_tids, final_roles = deduplicate_detections(detected_boxes, detected_tids, detected_roles, iou_thresh=0.40)
+
+            kids_c = sum(1 for r in final_roles if r == "Kid")
+            adults_c = sum(1 for r in final_roles if r == "Adult")
+            frame_kid_counts.append(kids_c)
+            frame_adult_counts.append(adults_c)
+
+            annotated_frame = draw_annotations(frame, final_boxes, final_tids, final_roles, {"kids": kids_c, "adults": adults_c})
+            writer.write(annotated_frame)
+
+            frame_idx += 1
+            elapsed = time.time() - start_time
+            tasks[task_id]["current_frame"] = frame_idx
+            tasks[task_id]["fps"] = round(frame_idx / elapsed, 1) if elapsed > 0 else 0.0
+            tasks[task_id]["progress"] = min(90, int((frame_idx / max(1, total_frames)) * 90))
+
+    finally:
+        cap.release()
+        writer.release()
+
+    subprocess.run(
+        ["ffmpeg", "-y", "-i", temp_raw_output, "-c:v", "libx264", "-preset", "fast", "-crf", "22", "-pix_fmt", "yuv420p", "-movflags", "+faststart", output_path],
+        check=True,
+    )
+    if os.path.exists(temp_raw_output):
+        os.remove(temp_raw_output)
+
+    telemetry_summary = {
+        "rotation_applied": rotate_code is not None,
+        "live_student_metrics": {
+            "p10_lowest_frame_count": int(np.percentile(frame_kid_counts, 10)) if frame_kid_counts else 0,
+            "median_frame_count": int(np.median(frame_kid_counts)) if frame_kid_counts else 0,
+            "p90_highest_frame_count": int(np.percentile(frame_kid_counts, 90)) if frame_kid_counts else 0,
+            "max_simultaneous_kids": int(max(frame_kid_counts)) if frame_kid_counts else 0,
+        },
+        "adult_metrics": {
+            "active_adult_presence_percent": round(100.0 * sum(1 for a in frame_adult_counts if a > 0) / max(1, len(frame_adult_counts)), 1),
+            "median_adults": int(np.median(frame_adult_counts)) if frame_adult_counts else 0,
+        },
+    }
+    tasks[task_id]["telemetry_summary"] = telemetry_summary
+    tasks[task_id]["progress"] = 100
+    tasks[task_id]["status"] = "completed"
+
+
+def run_batch_drive_evaluation(input_dir: str, output_dir: str):
+    """Batch-process all test clips in `input_dir` and save annotated MP4s + JSON reports to `output_dir`."""
+    if not os.path.exists(input_dir):
+        print(f"Input directory not found: {input_dir}")
+        return
+    os.makedirs(output_dir, exist_ok=True)
+    video_files = sorted([f for f in os.listdir(input_dir) if f.lower().endswith((".mp4", ".mkv", ".webm", ".avi"))])
+    print(f"=== Starting Batch Evaluation on {len(video_files)} clips ===")
+    summary_all = {}
+
+    for vf in video_files:
+        in_path = os.path.join(input_dir, vf)
+        base_name = os.path.splitext(vf)[0]
+        out_vid_path = os.path.join(output_dir, f"{base_name}_annotated.mp4")
+        out_json_path = os.path.join(output_dir, f"{base_name}_report.json")
+        tid = f"batch_{base_name}"
+        tasks[tid] = {"status": "queued", "progress": 0, "cancelled": False}
+
+        print(f"\n>>> Processing: {vf} ...")
+        run_cv_pipeline(tid, in_path, out_vid_path)
+
+        if tasks[tid].get("status") == "completed":
+            report = tasks[tid].get("telemetry_summary", {})
+            report["video_file"] = vf
+            report["processing_fps"] = tasks[tid].get("fps", 0)
+            with open(out_json_path, "w") as jf:
+                json.dump(report, jf, indent=2)
+            summary_all[vf] = report.get("live_student_metrics", {})
+            print(f"<<< Completed {vf}: {summary_all[vf]} | Saved to {out_vid_path}")
+        else:
+            print(f"<<< FAILED {vf}: {tasks[tid].get('error')}")
+
+    with open(os.path.join(output_dir, "batch_summary.json"), "w") as sf:
+        json.dump(summary_all, sf, indent=2)
+    print("\n=== Batch Evaluation Complete! ===")

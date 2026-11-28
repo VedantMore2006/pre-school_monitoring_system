@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "preschool_monitor"
+version = "0.2.0"
+description = "Real-time classroom spatial monitoring, role classification, and occlusion-resilient student tracking."
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "ultralytics",
+    "opencv-python",
+    "numpy",
+    "lapx",
+]
+
+[tool.setuptools.packages.find]
+include = ["preschool_monitor*"]
