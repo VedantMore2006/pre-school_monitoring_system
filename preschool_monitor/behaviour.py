@@ -9,11 +9,13 @@ class PeerConsensusBehaviourTracker:
     and logs classroom exit/return events with timestamps.
     """
 
-    def __init__(self, fps: float = 20.0, buffer_len: int = 30, head_down_frames: int = 25):
+    def __init__(self, fps: float = 20.0, buffer_len: int = 30, head_down_frames: int = 25, crop_dir: Optional[str] = None):
         self.fps = max(1.0, fps)
         self.buffer_len = buffer_len
         self.head_down_frames = head_down_frames
+        self.crop_dir = crop_dir
         self.history: Dict[int, deque] = {}
+        self.trails: Dict[int, deque] = {}
         self.last_seen_frame: Dict[int, int] = {}
         self.frames_seen: Dict[int, int] = {}
         self.last_state: Dict[int, str] = {}
@@ -25,9 +27,10 @@ class PeerConsensusBehaviourTracker:
         sec = frame_idx / self.fps
         return f"{int(sec // 60):02d}:{int(sec % 60):02d}"
 
-    def update_student(self, track_id: int, bbox: List[float], keypoints: Optional[np.ndarray], frame_h: int, frame_idx: int) -> str:
+    def update_student(self, track_id: int, bbox: List[float], keypoints: Optional[np.ndarray], frame_h: int, frame_idx: int, frame: Optional[np.ndarray] = None) -> str:
         if track_id not in self.history:
             self.history[track_id] = deque(maxlen=self.buffer_len)
+            self.trails[track_id] = deque(maxlen=25)
             self.frames_seen[track_id] = 0
 
         self.frames_seen[track_id] += 1
@@ -45,6 +48,7 @@ class PeerConsensusBehaviourTracker:
 
         cx = (bbox[0] + bbox[2]) / 2.0
         cy = (bbox[1] + bbox[3]) / 2.0
+        self.trails[track_id].append((int(cx), int(cy)))
         bw = max(1.0, bbox[2] - bbox[0])
         bh = max(1.0, bbox[3] - bbox[1])
         aspect = bh / bw
@@ -74,10 +78,20 @@ class PeerConsensusBehaviourTracker:
         self.state_counts[state] = self.state_counts.get(state, 0) + 1
 
         if state == "Standing/Jumping" and self.last_state.get(track_id) != "Standing/Jumping" and self.frames_seen[track_id] >= 10:
+            crop_p = None
+            if self.crop_dir and frame is not None and len(self.events) < 15:
+                import os, cv2
+                os.makedirs(self.crop_dir, exist_ok=True)
+                H, W = frame.shape[:2]
+                x1, y1, x2, y2 = max(0, int(bbox[0])), max(0, int(bbox[1])), min(W, int(bbox[2])), min(H, int(bbox[3]))
+                if (x2 - x1) > 10 and (y2 - y1) > 10:
+                    crop_p = os.path.join(self.crop_dir, f"ev_{len(self.events)}_{track_id}.jpg")
+                    cv2.imwrite(crop_p, frame[y1:y2, x1:x2])
             self.events.append({
                 "time": self._fmt_time(frame_idx),
                 "track_id": track_id,
                 "event": "Standing / High Activity",
+                "crop_path": crop_p,
             })
         self.last_state[track_id] = state
         return state

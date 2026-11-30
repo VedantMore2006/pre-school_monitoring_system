@@ -61,7 +61,7 @@ def run_cv_pipeline(task_id: str, input_path: str, output_path: str):
     classifier = PerspectiveRoleClassifier()
     anchor_mgr = SeatedDeskAnchorManager(persistence_frames=75, min_confirm_frames=12)
     back_enhancer = MotionGuidedBackRowEnhancer(roi_y_ratio=0.48, upscale=2.0, motion_thresh=0.0015)
-    beh_tracker = PeerConsensusBehaviourTracker(fps=fps)
+    beh_tracker = PeerConsensusBehaviourTracker(fps=fps, crop_dir=os.path.join(OUTPUT_DIR, f"crops_{task_id}"))
 
     frame_kid_counts = []
     frame_adult_counts = []
@@ -97,6 +97,7 @@ def run_cv_pipeline(task_id: str, input_path: str, output_path: str):
             )
 
             detected_boxes, detected_tids, detected_roles, raw_track_tuples = [], [], [], []
+            frame_behaviours = {}
             if results[0].boxes is not None and results[0].boxes.id is not None:
                 boxes = results[0].boxes.xyxy.cpu().numpy()
                 tids = results[0].boxes.id.cpu().numpy().astype(int)
@@ -107,7 +108,7 @@ def run_cv_pipeline(task_id: str, input_path: str, output_path: str):
                         continue
                     role = classifier.classify(int(tid), bbox, kp, height, width)
                     if role == "Kid":
-                        beh_tracker.update_student(int(tid), bbox.tolist(), kp, height, frame_idx)
+                        frame_behaviours[int(tid)] = beh_tracker.update_student(int(tid), bbox.tolist(), kp, height, frame_idx, frame=frame)
                     detected_boxes.append(bbox)
                     detected_tids.append(int(tid))
                     detected_roles.append(role)
@@ -133,10 +134,13 @@ def run_cv_pipeline(task_id: str, input_path: str, output_path: str):
 
             kids_c = sum(1 for r in final_roles if r == "Kid")
             adults_c = sum(1 for r in final_roles if r == "Adult")
+            sit_c = sum(1 for t, r in zip(final_tids, final_roles) if r == "Kid" and frame_behaviours.get(int(t), "Seated") in ("Seated", "Head_Down"))
+            stand_c = max(0, kids_c - sit_c)
             frame_kid_counts.append(kids_c)
             frame_adult_counts.append(adults_c)
 
-            annotated_frame = draw_annotations(frame, final_boxes, final_tids, final_roles, {"kids": kids_c, "adults": adults_c})
+            active_trails = {int(t): list(beh_tracker.trails[int(t)]) for t in final_tids if int(t) in beh_tracker.trails and frame_behaviours.get(int(t), "Seated") in ("Standing/Jumping", "Moving")}
+            annotated_frame = draw_annotations(frame, final_boxes, final_tids, final_roles, {"kids": kids_c, "adults": adults_c, "sit": sit_c, "stand": stand_c}, behaviours=frame_behaviours, trails=active_trails)
             writer.write(annotated_frame)
 
             frame_idx += 1
@@ -175,13 +179,15 @@ def run_cv_pipeline(task_id: str, input_path: str, output_path: str):
     tasks[task_id]["status"] = "completed"
 
 
-def run_batch_drive_evaluation(input_dir: str, output_dir: str):
-    """Batch-process all test clips in `input_dir` and save annotated MP4s + JSON reports to `output_dir`."""
+def run_batch_drive_evaluation(input_dir: str, output_dir: str, only_videos: Any = None):
+    """Batch-process test clips in `input_dir` and save annotated MP4s + JSON + PDF reports to `output_dir`."""
     if not os.path.exists(input_dir):
         print(f"Input directory not found: {input_dir}")
         return
     os.makedirs(output_dir, exist_ok=True)
     video_files = sorted([f for f in os.listdir(input_dir) if f.lower().endswith((".mp4", ".mkv", ".webm", ".avi"))])
+    if only_videos:
+        video_files = [f for f in video_files if f in set(only_videos)]
     print(f"=== Starting Batch Evaluation on {len(video_files)} clips ===")
     summary_all = {}
 
