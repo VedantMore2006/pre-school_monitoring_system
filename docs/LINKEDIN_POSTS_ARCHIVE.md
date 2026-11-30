@@ -1,0 +1,165 @@
+# LinkedIn Posts Archive (Day 1 – Day 4)
+
+All posts are stored in ascending order inside plain-text code blocks for direct copy-paste.
+
+---
+
+## Day 1
+
+```text
+What if a classroom camera could tell kids from adults in real time; without invasive facial recognition?
+
+Initializing a Preschool Spatial Monitoring Module — Day 1
+
+Most baseline vision setups stop at generic "person" detection.
+
+In a preschool classroom, knowing who is a child and who is an adult and where they are in the room is where practical spatial monitoring starts.
+
+This spatial monitoring piece is just one module within a broader multimodal SaaS platform for preschools.
+
+Today, I built the initial end-to-end pipeline for this classroom module from scratch: video input → person detection & tracking → kid vs. adult separation → annotated video output with live counts.
+
+What Works on Day 1
+- End-to-end flow running cleanly from upload to annotated output
+- Baseline separation between smaller kids and adults in a classroom scene
+- Initial rough count baseline (around 9–12 kids) to measure real improvements against
+
+System & Module Scope
+Built as a standalone vision module designed to fit into a larger multimodal preschool SaaS system, starting with core detection, tracking, and role separation before layering complex rules.
+
+Current Limitations
+- Tuned specifically for preschool age ranges—not general age estimation
+- No LLM or broad human world-context behind the model: a very tall student (like a 7th or 8th grader) can break naive size/geometry assumptions because the algorithm doesn't "understand" school grades
+- Early baseline misses a large share of the classroom due to camera angle, distance, and seating clutter
+
+Next Step (Day 2)
+Push classroom recall much higher for this module without breaking kid vs. adult separation or inflating false counts.
+
+Day 1 baseline demo video attached 👇
+
+#ComputerVision #ObjectTracking #BuildInPublic #EdTech #ArtificialIntelligence #SaaS #VitalnVectors
+```
+
+---
+
+## Day 2
+
+```text
+9–12 kids on Day 1. Up to 28 on Day 2 (Try 10).
+
+From Rough Baseline to Calibrated Classroom Tracking (Day 2)
+
+This classroom spatial monitoring module is one part of a wider multimodal SaaS platform for preschools. Day 2 was focused on pushing its core counting accuracy across crowded desks, shifting postures, and wide-angle CCTV distortion.
+
+Watch the side-by-side comparison video:
+LEFT: Day 1 Baseline (Standard YOLOv8-Pose)
+Out of 28 students in the room, off-the-shelf detection only caught 10 to 12 kids in the front row:
+- Distant students in Rows 3 & 4 vanished into pixel blurs.
+- Desks and peers heavily occluded sitting children.
+- Downward camera tilt caused the teacher walking to the back to be misclassified as a student.
+
+RIGHT: Day 2 Production (Calibrated Pipeline)
+In 24 hours of iterative engineering, detection scaled from 12 students to a steady 24-26, peaking at an exact 28 students (100% ground-truth accuracy)!
+
+Key Computer Vision Breakthroughs
+- Dynamic Ground-Plane Depth Geometry: Adapts height thresholds to camera tilt, keeping teachers 100% recognized as Adults with zero role-flipping.
+- Temporal Desk-Anchor Memory: Holds student presence through brief occlusions when kids look down or write, stopping count drops and ID flickering.
+- Elevation Background Filtering: Suppresses cartoon wall murals and posters without clipping students sitting at the back desks.
+- High-Resolution Single-Pass Inference: Captures distant 4th-row heads cleanly with crisp 1px borders and compact micro-tags.
+
+Who Is This Built For?
+- Preschools & Daycares: Automated attendance, presence checks, and boundary safety alerts.
+- Safety Compliance & K-12 Schools: Adult-to-child ratio monitoring and spatial occupancy analytics without invasive facial recognition.
+
+Current Limitations
+- Extreme visual edge cases still slip through when a child at a back desk lies flat on the table behind a front-row student with mostly just a hand visible.
+- Heavy occlusion and unusual postures still need deeper engineering rather than threshold tweaks alone.
+- Heighted student can be mistaken for an Adult or Teacher.
+
+Future Directions
+- Stronger occlusion recovery for partially hidden or lying-down postures
+- Multi-zone spatial rules, shift context, and tighter integration across the broader multimodal SaaS platform
+
+Off-the-shelf AI works on clean benchmarks, but adapting it to the noise and occlusions of real-world CCTV is where the real engineering begins.
+
+Which real-world CCTV bottleneck (perspective tilt, heavy desk occlusion, or background clutter) gives your pipelines the most trouble? 👇
+
+#ComputerVision #DeepLearning #ObjectTracking #ArtificialIntelligence #EdTech #SaaS #BuildInPublic
+```
+
+---
+
+## Day 3
+
+```text
+Tuning a vision model on one classroom is easy. Making it survive 5 unseen cameras is the real test.
+
+Stress Testing the Classroom Spatial Module (Day 3)
+
+After scaling our Day 2 pipeline to catch all 28 students in a single classroom feed, the biggest risk was overfitting to one camera angle, lighting setup, and room layout.
+
+This classroom spatial monitoring module is one piece of a broader multimodal preschool SaaS platform. To make it reliable for real deployments, Day 3 was spent running the updated pipeline across 5 completely unseen classroom clips with different resolutions, codecs, lighting, and camera placements.
+
+Watch the combined demo video to see all 5 runs back to back:
+
+First Split Frame (Dense Seating and Low-Resolution Feeds)
+- Clip 1 (1280x720): Detected 21 kids vs. 29 to 32 actual students, and missed the adult standing in a dark corner. Front and mid rows held steady, while tiny heads in the far back-right corner dropped out.
+- Clip 2 (640x352): Detected 10 kids out of 13 to 14 present. The HUD stayed clean and stable, missing only 3 to 4 small back-row heads on a low-resolution stream.
+
+Second Split Frame (Teacher Tracking and Codec Resilience)
+- Clip 3 (1280x720): Detected 23 kids and 1 adult (against 19 to 20 kids and 1 adult ground truth), cleanly locking onto the teacher while catching heads-down students at their desks.
+- Clip 4 (1080x1920 AV1): Matched 10 out of 10 kids with zero misses, confirming our video decoding fallback handles modern codecs cleanly.
+
+Final Full Frame (The Orientation Edge Case)
+- Clip 5 (640x352, rotated 90 degrees): Only caught 4 out of 12 to 13 kids, merged multiple kids into a single box, and misclassified a foreground child as an adult.
+
+Key Engineering Lessons and Current Limitations
+- Camera Orientation Breaks Pose Geometry: Upright pose detectors fail on sideways feeds, distorting height ratios and merging adjacent kids. Pre-inference orientation detection is now a must-have.
+- Extreme Scale and Dark Corners: When distant heads shrink to tiny pixel regions or an adult stands in a shadowy corner, contrast drops below detection limits.
+- Occlusion ID Resets: When students stand up, lean down to write, or cross behind peers, brief occlusions still cause occasional ID resets and double boxes.
+- Evaluation Telemetry: Automated min, median, and max frame tables plus exact failure timestamps still need to be logged per clip alongside FPS.
+
+Next Steps
+- Add automatic orientation handling before running inference
+- Test contrast and gamma enhancement for dark corners alongside better small-scale head recovery
+- Expand structured per-clip metric logging before the next tuning pass
+
+Which real-world video issue breaks your vision pipelines most often: unexpected camera rotation, shadowy corners, or ID resets during heavy occlusion?
+
+#VitalnVectors #ComputerVision #DeepLearning #ObjectTracking #ArtificialIntelligence #EdTech #SaaS #BuildInPublic #MachineLearning #Python #VideoAnalytics #AIResearch
+```
+
+---
+
+## Day 4
+
+```text
+What if a classroom vision pipeline could fix its own sideways camera angle and zoom into distant back rows automatically?
+
+Scaling & Packaging the Classroom Spatial Module — Day 4
+
+Yesterday's 5-camera stress test exposed two clear real-world failures: sideways CCTV mounts broke pose geometry (Clip 5), and tiny/dark back-row heads dropped out (Clip 1).
+
+This spatial monitoring piece is one module within a broader multimodal SaaS platform for preschools. Today, instead of tuning per-room thresholds, I engineered generalizable fixes and packaged the entire pipeline into a clean, pip-installable Python module (preschool_monitor).
+
+What Changed & Actual Results on Day 4
+- Clip 1 (1280x720, Dense Active Classroom): Median jumped from 21 to 28 kids (matching the 29–32 ground truth) and began recovering the teacher in the dark corner (10.2% adult presence).
+- Clip 5 (640x352, Rotated 90°): Auto-rotated upright before inference, jumping from 4 to 13 kids median (100% of 12–13 ground truth) with 0 false-adult flips.
+- Clips 2, 3 & 4: Held steady (11/14 low-res, 21 + teacher in exam hall, 10/10 portrait AV1) with full per-clip p10/median/p90/max JSON telemetry.
+
+System & Module Scope
+- Motion + Periodic Back-Row Enhancement: Watches the far classroom region for movement (plus a 15-frame refresh), upscales 2x with bicubic interpolation + unsharp masking, and merges only non-duplicate boxes.
+- Pre-Inference Auto-Orientation: Probes frame 0 at 0° and ±90° so sideways CCTV feeds are corrected automatically.
+- Gentle Indoor Contrast Boost (CLAHE): Improves visibility in shadowy corners without washing out bright areas.
+
+Current Limitations
+- Static, heads-down students on very low-res streams (640x352) still need head-only fine-tuning.
+- Brief heavy occlusions can still cause occasional ID resets without appearance-based ReID.
+
+Next Step
+Integrate appearance-based ReID and connect the packaged preschool_monitor module into the broader multimodal SaaS platform.
+
+Day 4 before-and-after demo video attached 👇
+
+#ComputerVision #ObjectTracking #BuildInPublic #EdTech #ArtificialIntelligence #SaaS #Python #VitalnVectors
+```

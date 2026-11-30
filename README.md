@@ -4,6 +4,23 @@ A computer vision and AI-based monitoring and analytics system designed for pres
 
 ---
 
+## 📁 Repository Structure
+
+| Folder / File | Purpose |
+|---|---|
+| `colab_backend.ipynb` | Static 4-cell Google Colab launcher (installs deps, mounts Drive, pulls GitHub, runs `cv_pipeline.py`). |
+| `cv_pipeline.py` | Core YOLOv8-Pose + ByteTrack + `MotionGuidedBackRowEnhancer` computer vision pipeline. |
+| `index.html`, `style.css`, `app.js` | Local Vanilla HTML/CSS/JS dashboard for live uploads and telemetry. |
+| `docs/` | Per-day engineering logs (`DAY1_MVP_BASELINE.md`, `DAY2_CALIBRATION_AND_TRIES.md`, `DAY3_FEASIBILITY_TESTING.md`). |
+| `demos/` | LinkedIn-ready demo & side-by-side comparison videos (`comparison_day1_vs_day2*.mp4`, `day3_5video_feasibility_showcase.mp4`). |
+| `Output_Tries/` | Day 2 iterative benchmark runs (`day2_try1` through `day2_try10`) on the 28-student classroom. |
+| `test_video_clips/` | 5-video real-world feasibility test clips + local `ground_truth_mapping.json`. |
+| `test_video_outputs/` | Latest Day 4 batch outputs (with Motion-Guided Back-Row Enhancement) + `test_video_outputs_day3_baseline/` (preserved Day 3 baseline & failure report). |
+| `debug_artifacts/` | Extracted inspection frames and wall-mask diff images. |
+| `models/` | Local YOLO weights (`yolov8s-pose.pt`). |
+
+---
+
 ## 🌟 Day 1 MVP Architecture
 
 The Day 1 MVP is designed as a clean, decoupled architecture:
