@@ -13,6 +13,7 @@ dependencies = [
     "opencv-python",
     "numpy",
     "lapx",
+    "fpdf2",
 ]
 
 [tool.setuptools.packages.find]

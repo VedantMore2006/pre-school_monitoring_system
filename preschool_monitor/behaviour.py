@@ -1,51 +1,109 @@
 from collections import deque
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Any
 import numpy as np
 
 
 class PeerConsensusBehaviourTracker:
     """
-    Ring-buffer pose-keypoint & spatial-norm behaviour tracker.
-    Detects: 'Seated/Attentive', 'Hand_Raising', 'Prolonged_Head_Down', 'Wandering_Anomaly'.
+    Tracks per-student behaviour states ('Seated', 'Standing/Jumping', 'Moving', 'Head_Down')
+    and logs classroom exit/return events with timestamps.
     """
 
-    def __init__(self, buffer_len: int = 45, head_down_frames: int = 35):
+    def __init__(self, fps: float = 20.0, buffer_len: int = 30, head_down_frames: int = 25):
+        self.fps = max(1.0, fps)
         self.buffer_len = buffer_len
         self.head_down_frames = head_down_frames
         self.history: Dict[int, deque] = {}
+        self.last_seen_frame: Dict[int, int] = {}
+        self.frames_seen: Dict[int, int] = {}
+        self.last_state: Dict[int, str] = {}
+        self.exited_tracks: Dict[int, float] = {}
+        self.events: List[Dict[str, Any]] = []
+        self.state_counts: Dict[str, int] = {"Seated": 0, "Standing/Jumping": 0, "Moving": 0, "Head_Down": 0}
 
-    def update_student(self, track_id: int, bbox: List[float], keypoints: Optional[np.ndarray], frame_h: int) -> str:
+    def _fmt_time(self, frame_idx: int) -> str:
+        sec = frame_idx / self.fps
+        return f"{int(sec // 60):02d}:{int(sec % 60):02d}"
+
+    def update_student(self, track_id: int, bbox: List[float], keypoints: Optional[np.ndarray], frame_h: int, frame_idx: int) -> str:
         if track_id not in self.history:
             self.history[track_id] = deque(maxlen=self.buffer_len)
+            self.frames_seen[track_id] = 0
+
+        self.frames_seen[track_id] += 1
+        self.last_seen_frame[track_id] = frame_idx
+
+        if track_id in self.exited_tracks:
+            exit_sec = self.exited_tracks.pop(track_id)
+            ret_sec = frame_idx / self.fps
+            dur = round(ret_sec - exit_sec, 1)
+            self.events.append({
+                "time": self._fmt_time(frame_idx),
+                "track_id": track_id,
+                "event": f"Returned to room (was out ~{dur}s)",
+            })
 
         cx = (bbox[0] + bbox[2]) / 2.0
         cy = (bbox[1] + bbox[3]) / 2.0
+        bw = max(1.0, bbox[2] - bbox[0])
         bh = max(1.0, bbox[3] - bbox[1])
+        aspect = bh / bw
 
-        hand_raised = False
         head_low = False
-        if keypoints is not None and len(keypoints) >= 11:
+        if keypoints is not None and len(keypoints) >= 7:
             nose_y = keypoints[0][1] if keypoints[0][2] > 0.25 else None
-            lw_y = keypoints[9][1] if keypoints[9][2] > 0.25 else None
-            rw_y = keypoints[10][1] if keypoints[10][2] > 0.25 else None
             ls_y = keypoints[5][1] if keypoints[5][2] > 0.25 else None
-            if nose_y is not None:
-                if (lw_y is not None and lw_y < nose_y) or (rw_y is not None and rw_y < nose_y):
-                    hand_raised = True
-                if ls_y is not None and (nose_y - ls_y) > 0.12 * bh:
-                    head_low = True
+            if nose_y is not None and ls_y is not None and (nose_y - ls_y) > 0.12 * bh:
+                head_low = True
 
-        self.history[track_id].append((cx, cy, bh, hand_raised, head_low))
-
+        self.history[track_id].append((cx, cy, bh, aspect, head_low))
         buf = self.history[track_id]
-        if sum(1 for item in buf if item[3]) >= 3:
-            return "Hand_Raising"
-        if len(buf) >= self.head_down_frames and sum(1 for item in buf if item[4]) >= self.head_down_frames:
-            return "Prolonged_Head_Down"
-        if len(buf) >= 20:
-            xs = [item[0] for item in buf]
-            ys = [item[1] for item in buf]
-            disp = np.hypot(max(xs) - min(xs), max(ys) - min(ys))
-            if disp > 0.35 * frame_h:
-                return "Wandering_Anomaly"
-        return "Seated/Attentive"
+
+        state = "Seated"
+        if len(buf) >= 5:
+            xs = [it[0] for it in buf]
+            ys = [it[1] for it in buf]
+            disp = float(np.hypot(max(xs) - min(xs), max(ys) - min(ys)))
+            if aspect >= 1.85 or disp > 0.22 * frame_h:
+                state = "Standing/Jumping"
+            elif disp > 0.10 * frame_h:
+                state = "Moving"
+            elif len(buf) >= self.head_down_frames and sum(1 for it in buf if it[4]) >= self.head_down_frames:
+                state = "Head_Down"
+
+        self.state_counts[state] = self.state_counts.get(state, 0) + 1
+
+        if state == "Standing/Jumping" and self.last_state.get(track_id) != "Standing/Jumping" and self.frames_seen[track_id] >= 10:
+            self.events.append({
+                "time": self._fmt_time(frame_idx),
+                "track_id": track_id,
+                "event": "Standing / High Activity",
+            })
+        self.last_state[track_id] = state
+        return state
+
+    def check_exits(self, frame_idx: int, exit_gap_sec: float = 3.0):
+        gap_frames = int(exit_gap_sec * self.fps)
+        for tid, last_f in list(self.last_seen_frame.items()):
+            if tid not in self.exited_tracks and self.frames_seen.get(tid, 0) >= 15:
+                if (frame_idx - last_f) == gap_frames:
+                    self.exited_tracks[tid] = last_f / self.fps
+                    self.events.append({
+                        "time": self._fmt_time(last_f),
+                        "track_id": tid,
+                        "event": "Left frame / doorway",
+                    })
+
+    def get_summary(self, total_frames: int) -> Dict[str, Any]:
+        total_obs = max(1, sum(self.state_counts.values()))
+        pcts = {k: round(100.0 * v / total_obs, 1) for k, v in self.state_counts.items()}
+        end_sec = total_frames / self.fps
+        for tid, exit_sec in self.exited_tracks.items():
+            dur = round(end_sec - exit_sec, 1)
+            if dur >= 3.0:
+                self.events.append({
+                    "time": self._fmt_time(int(exit_sec * self.fps)),
+                    "track_id": tid,
+                    "event": f"Remained out until end of clip (~{dur}s)",
+                })
+        return {"state_percentages": pcts, "events": self.events[:40]}

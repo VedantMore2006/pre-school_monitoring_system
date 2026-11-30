@@ -14,6 +14,8 @@ from .enhancer import MotionGuidedBackRowEnhancer, apply_clahe_if_dark
 from .classifier import PerspectiveRoleClassifier
 from .tracker import SeatedDeskAnchorManager, deduplicate_detections, is_wall_drawing_or_chart
 from .visualizer import draw_annotations
+from .behaviour import PeerConsensusBehaviourTracker
+from .pdf_report import generate_behaviour_pdf
 
 tasks: Dict[str, Dict[str, Any]] = {}
 
@@ -59,6 +61,7 @@ def run_cv_pipeline(task_id: str, input_path: str, output_path: str):
     classifier = PerspectiveRoleClassifier()
     anchor_mgr = SeatedDeskAnchorManager(persistence_frames=75, min_confirm_frames=12)
     back_enhancer = MotionGuidedBackRowEnhancer(roi_y_ratio=0.48, upscale=2.0, motion_thresh=0.0015)
+    beh_tracker = PeerConsensusBehaviourTracker(fps=fps)
 
     frame_kid_counts = []
     frame_adult_counts = []
@@ -103,10 +106,14 @@ def run_cv_pipeline(task_id: str, input_path: str, output_path: str):
                     if is_wall_drawing_or_chart(bbox, width, height):
                         continue
                     role = classifier.classify(int(tid), bbox, kp, height, width)
+                    if role == "Kid":
+                        beh_tracker.update_student(int(tid), bbox.tolist(), kp, height, frame_idx)
                     detected_boxes.append(bbox)
                     detected_tids.append(int(tid))
                     detected_roles.append(role)
                     raw_track_tuples.append((int(tid), bbox, role))
+
+            beh_tracker.check_exits(frame_idx)
 
             if back_enhancer.has_back_row_motion(frame_infer) or (frame_idx % 15 == 0):
                 recovered_back = back_enhancer.enhance_and_detect(model, frame_infer, detected_boxes, device)
@@ -161,6 +168,7 @@ def run_cv_pipeline(task_id: str, input_path: str, output_path: str):
             "active_adult_presence_percent": round(100.0 * sum(1 for a in frame_adult_counts if a > 0) / max(1, len(frame_adult_counts)), 1),
             "median_adults": int(np.median(frame_adult_counts)) if frame_adult_counts else 0,
         },
+        "behaviour_summary": beh_tracker.get_summary(frame_idx),
     }
     tasks[task_id]["telemetry_summary"] = telemetry_summary
     tasks[task_id]["progress"] = 100
@@ -194,6 +202,8 @@ def run_batch_drive_evaluation(input_dir: str, output_dir: str):
             report["processing_fps"] = tasks[tid].get("fps", 0)
             with open(out_json_path, "w") as jf:
                 json.dump(report, jf, indent=2)
+            out_pdf_path = os.path.join(output_dir, f"{base_name}_behaviour_report.pdf")
+            generate_behaviour_pdf(report, out_pdf_path)
             summary_all[vf] = report.get("live_student_metrics", {})
             print(f"<<< Completed {vf}: {summary_all[vf]} | Saved to {out_vid_path}")
         else:
