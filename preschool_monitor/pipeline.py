@@ -106,7 +106,7 @@ def run_cv_pipeline(task_id: str, input_path: str, output_path: str):
                 for bbox, tid, kp in zip(boxes, tids, kpts):
                     if is_wall_drawing_or_chart(bbox, width, height):
                         continue
-                    role = classifier.classify(int(tid), bbox, kp, height, width)
+                    role = classifier.classify(int(tid), bbox, kp, height, width, all_boxes=boxes)
                     if role == "Kid":
                         frame_behaviours[int(tid)] = beh_tracker.update_student(int(tid), bbox.tolist(), kp, height, frame_idx, frame=frame)
                     detected_boxes.append(bbox)
