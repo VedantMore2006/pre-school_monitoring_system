@@ -56,35 +56,40 @@ class PeerConsensusBehaviourTracker:
         head_low = False
         pose_standing = False
         if keypoints is not None and len(keypoints) >= 17:
-            nose_y = keypoints[0][1] if keypoints[0][2] > 0.25 else None
-            ls_y = keypoints[5][1] if keypoints[5][2] > 0.25 else None
+            nose_y = keypoints[0][1] if keypoints[0][2] > 0.30 else None
+            ls_y = keypoints[5][1] if keypoints[5][2] > 0.30 else None
             if nose_y is not None and ls_y is not None and (nose_y - ls_y) > 0.12 * bh:
                 head_low = True
-            # Check hip-to-knee / hip-to-ankle vertical extension for standing posture
-            hips_y = [keypoints[i][1] for i in (11, 12) if keypoints[i][2] > 0.25]
-            knees_y = [keypoints[i][1] for i in (13, 14) if keypoints[i][2] > 0.25]
-            ankles_y = [keypoints[i][1] for i in (15, 16) if keypoints[i][2] > 0.25]
-            if hips_y:
+            # Q1 Mentor Fix: Normalize leg extension by torso length (scale & occlusion invariant)
+            hips_y = [keypoints[i][1] for i in (11, 12) if keypoints[i][2] > 0.30]
+            shlds_y = [keypoints[i][1] for i in (5, 6) if keypoints[i][2] > 0.30]
+            knees_y = [keypoints[i][1] for i in (13, 14) if keypoints[i][2] > 0.30]
+            ankles_y = [keypoints[i][1] for i in (15, 16) if keypoints[i][2] > 0.30]
+            if hips_y and shlds_y:
                 hy = sum(hips_y) / len(hips_y)
-                if knees_y and (sum(knees_y) / len(knees_y) - hy) > 0.16 * bh:
+                torso = max(8.0, hy - (sum(shlds_y) / len(shlds_y)))
+                if knees_y and (sum(knees_y) / len(knees_y) - hy) > 0.55 * torso:
                     pose_standing = True
-                if ankles_y and (sum(ankles_y) / len(ankles_y) - hy) > 0.30 * bh:
+                if ankles_y and (sum(ankles_y) / len(ankles_y) - hy) > 1.05 * torso:
                     pose_standing = True
 
         self.history[track_id].append((cx, cy, bh, aspect, head_low, pose_standing))
         buf = self.history[track_id]
 
-        state = "Seated"
+        raw_state = "Seated"
         if len(buf) >= 3:
             xs = [it[0] for it in buf]
             ys = [it[1] for it in buf]
             disp = float(np.hypot(max(xs) - min(xs), max(ys) - min(ys)))
-            if pose_standing or aspect >= 1.45 or disp > 0.18 * frame_h:
-                state = "Standing/Jumping"
+            # Hysteresis: majority vote on pose_standing over last 7 frames
+            stand_votes = sum(1 for it in list(buf)[-7:] if it[5])
+            if stand_votes >= 4 or disp > 0.18 * frame_h:
+                raw_state = "Standing/Jumping"
             elif disp > 0.08 * frame_h:
-                state = "Moving"
+                raw_state = "Moving"
             elif len(buf) >= self.head_down_frames and sum(1 for it in buf if it[4]) >= self.head_down_frames:
-                state = "Head_Down"
+                raw_state = "Head_Down"
+        state = raw_state
 
         self.state_counts[state] = self.state_counts.get(state, 0) + 1
 

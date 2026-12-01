@@ -23,7 +23,6 @@ def ensure_bytetrack_config() -> str:
             "gmc_method: sparseOptFlow\n"
             "proximity_thresh: 0.5\n"
             "appearance_thresh: 0.25\n"
-            "with_reid: True\n"
-            "model: auto\n"
+            "with_reid: False\n"
         )
     return BYTETRACK_CONFIG_PATH

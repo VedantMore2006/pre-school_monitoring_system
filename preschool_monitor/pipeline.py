@@ -119,11 +119,10 @@ def run_cv_pipeline(task_id: str, input_path: str, output_path: str):
             if back_enhancer.has_back_row_motion(frame_infer) or (frame_idx % 15 == 0):
                 recovered_back = back_enhancer.enhance_and_detect(model, frame_infer, detected_boxes, device)
                 for r_idx, (rb, rkp) in enumerate(recovered_back):
-                    pseudo_tid = 9000 + (frame_idx % 50) * 20 + r_idx
+                    # Q2 Mentor Fix: Feed recovered boxes into raw_track_tuples for anchor confirmation (no 1-frame flicker)
+                    pseudo_tid = 9000 + r_idx
                     role = classifier.classify(pseudo_tid, rb, rkp, height, width)
-                    detected_boxes.append(rb)
-                    detected_tids.append(pseudo_tid)
-                    detected_roles.append(role)
+                    raw_track_tuples.append((pseudo_tid, rb, role))
 
             for p_tid, p_box, p_role in anchor_mgr.update(raw_track_tuples, width, height):
                 detected_boxes.append(p_box)
