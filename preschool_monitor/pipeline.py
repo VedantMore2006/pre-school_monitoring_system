@@ -190,7 +190,9 @@ def run_batch_drive_evaluation(input_dir: str, output_dir: str, only_videos: Any
     print(f"=== Starting Batch Evaluation on {len(video_files)} clips ===")
     summary_all = {}
 
-    for vf in video_files:
+    from concurrent.futures import ThreadPoolExecutor
+
+    def _process_one(vf: str):
         in_path = os.path.join(input_dir, vf)
         base_name = os.path.splitext(vf)[0]
         out_vid_path = os.path.join(output_dir, f"{base_name}_annotated.mp4")
@@ -213,6 +215,9 @@ def run_batch_drive_evaluation(input_dir: str, output_dir: str, only_videos: Any
             print(f"<<< Completed {vf}: {summary_all[vf]} | Saved to {out_vid_path}")
         else:
             print(f"<<< FAILED {vf}: {tasks[tid].get('error')}")
+
+    with ThreadPoolExecutor(max_workers=min(2, max(1, len(video_files)))) as pool:
+        list(pool.map(_process_one, video_files))
 
     with open(os.path.join(output_dir, "batch_summary.json"), "w") as sf:
         json.dump(summary_all, sf, indent=2)

@@ -1,3 +1,9 @@
+import os
+import warnings
+
+os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "3")
+warnings.filterwarnings("ignore")
+
 from .pipeline import run_cv_pipeline, run_batch_drive_evaluation, tasks
 from .orientation import detect_best_orientation, apply_rotation
 from .enhancer import MotionGuidedBackRowEnhancer, apply_clahe_if_dark
