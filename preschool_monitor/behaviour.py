@@ -54,23 +54,34 @@ class PeerConsensusBehaviourTracker:
         aspect = bh / bw
 
         head_low = False
-        if keypoints is not None and len(keypoints) >= 7:
+        pose_standing = False
+        if keypoints is not None and len(keypoints) >= 17:
             nose_y = keypoints[0][1] if keypoints[0][2] > 0.25 else None
             ls_y = keypoints[5][1] if keypoints[5][2] > 0.25 else None
             if nose_y is not None and ls_y is not None and (nose_y - ls_y) > 0.12 * bh:
                 head_low = True
+            # Check hip-to-knee / hip-to-ankle vertical extension for standing posture
+            hips_y = [keypoints[i][1] for i in (11, 12) if keypoints[i][2] > 0.25]
+            knees_y = [keypoints[i][1] for i in (13, 14) if keypoints[i][2] > 0.25]
+            ankles_y = [keypoints[i][1] for i in (15, 16) if keypoints[i][2] > 0.25]
+            if hips_y:
+                hy = sum(hips_y) / len(hips_y)
+                if knees_y and (sum(knees_y) / len(knees_y) - hy) > 0.16 * bh:
+                    pose_standing = True
+                if ankles_y and (sum(ankles_y) / len(ankles_y) - hy) > 0.30 * bh:
+                    pose_standing = True
 
-        self.history[track_id].append((cx, cy, bh, aspect, head_low))
+        self.history[track_id].append((cx, cy, bh, aspect, head_low, pose_standing))
         buf = self.history[track_id]
 
         state = "Seated"
-        if len(buf) >= 5:
+        if len(buf) >= 3:
             xs = [it[0] for it in buf]
             ys = [it[1] for it in buf]
             disp = float(np.hypot(max(xs) - min(xs), max(ys) - min(ys)))
-            if aspect >= 1.85 or disp > 0.22 * frame_h:
+            if pose_standing or aspect >= 1.45 or disp > 0.18 * frame_h:
                 state = "Standing/Jumping"
-            elif disp > 0.10 * frame_h:
+            elif disp > 0.08 * frame_h:
                 state = "Moving"
             elif len(buf) >= self.head_down_frames and sum(1 for it in buf if it[4]) >= self.head_down_frames:
                 state = "Head_Down"
