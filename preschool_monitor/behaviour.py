@@ -55,25 +55,43 @@ class PeerConsensusBehaviourTracker:
 
         head_low = False
         pose_standing = False
+        knee_bent_sit = False
         if keypoints is not None and len(keypoints) >= 17:
             nose_y = keypoints[0][1] if keypoints[0][2] > 0.30 else None
             ls_y = keypoints[5][1] if keypoints[5][2] > 0.30 else None
             if nose_y is not None and ls_y is not None and (nose_y - ls_y) > 0.12 * bh:
                 head_low = True
-            # Q1 Mentor Fix: Normalize leg extension by torso length (scale & occlusion invariant)
-            hips_y = [keypoints[i][1] for i in (11, 12) if keypoints[i][2] > 0.30]
-            shlds_y = [keypoints[i][1] for i in (5, 6) if keypoints[i][2] > 0.30]
-            knees_y = [keypoints[i][1] for i in (13, 14) if keypoints[i][2] > 0.30]
-            ankles_y = [keypoints[i][1] for i in (15, 16) if keypoints[i][2] > 0.30]
-            if hips_y and shlds_y:
-                hy = sum(hips_y) / len(hips_y)
-                torso = max(8.0, hy - (sum(shlds_y) / len(shlds_y)))
-                if knees_y and (sum(knees_y) / len(knees_y) - hy) > 0.55 * torso:
-                    pose_standing = True
-                if ankles_y and (sum(ankles_y) / len(ankles_y) - hy) > 1.05 * torso:
-                    pose_standing = True
 
-        self.history[track_id].append((cx, cy, bh, aspect, head_low, pose_standing))
+            # Check knee flexion angle when hip, knee, ankle are all visible (bench-corner sitting fix)
+            for h_i, k_i, a_i in ((11, 13, 15), (12, 14, 16)):
+                if keypoints[h_i][2] > 0.30 and keypoints[k_i][2] > 0.30 and keypoints[a_i][2] > 0.30:
+                    a, b, c = keypoints[h_i][:2], keypoints[k_i][:2], keypoints[a_i][:2]
+                    rad = np.arctan2(c[1] - b[1], c[0] - b[0]) - np.arctan2(a[1] - b[1], a[0] - b[0])
+                    ang = abs(rad * 180.0 / np.pi)
+                    if ang > 180.0:
+                        ang = 360.0 - ang
+                    if ang <= 125.0:
+                        knee_bent_sit = True
+                    elif ang > 140.0:
+                        pose_standing = True
+
+            # If knee angle wasn't conclusive, use torso-normalized leg extension
+            if not knee_bent_sit and not pose_standing:
+                hips_y = [keypoints[i][1] for i in (11, 12) if keypoints[i][2] > 0.30]
+                shlds_y = [keypoints[i][1] for i in (5, 6) if keypoints[i][2] > 0.30]
+                knees_y = [keypoints[i][1] for i in (13, 14) if keypoints[i][2] > 0.30]
+                ankles_y = [keypoints[i][1] for i in (15, 16) if keypoints[i][2] > 0.30]
+                if hips_y and shlds_y:
+                    hy = sum(hips_y) / len(hips_y)
+                    torso = max(8.0, hy - (sum(shlds_y) / len(shlds_y)))
+                    if knees_y and (sum(knees_y) / len(knees_y) - hy) > 0.55 * torso:
+                        pose_standing = True
+                    if ankles_y and (sum(ankles_y) / len(ankles_y) - hy) > 1.05 * torso:
+                        pose_standing = True
+
+        # Fallback when lower body is occluded by desks: aspect >= 1.60
+        is_stand_frame = (pose_standing or (not knee_bent_sit and aspect >= 1.60))
+        self.history[track_id].append((cx, cy, bh, aspect, head_low, is_stand_frame))
         buf = self.history[track_id]
 
         raw_state = "Seated"
@@ -81,7 +99,6 @@ class PeerConsensusBehaviourTracker:
             xs = [it[0] for it in buf]
             ys = [it[1] for it in buf]
             disp = float(np.hypot(max(xs) - min(xs), max(ys) - min(ys)))
-            # Hysteresis: majority vote on pose_standing over last 7 frames
             stand_votes = sum(1 for it in list(buf)[-7:] if it[5])
             if stand_votes >= 4 or disp > 0.18 * frame_h:
                 raw_state = "Standing/Jumping"
