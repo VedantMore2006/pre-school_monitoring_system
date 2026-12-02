@@ -74,6 +74,7 @@ def run_cv_pipeline(task_id: str, input_path: str, output_path: str):
     tasks[task_id].update({"total_frames": total_frames, "current_frame": 0, "progress": 0, "status": "processing"})
 
     start_time = time.time()
+    start_cpu = time.process_time()
     frame_idx = 0
 
     try:
@@ -158,6 +159,8 @@ def run_cv_pipeline(task_id: str, input_path: str, output_path: str):
             tasks[task_id]["progress"] = min(90, int((frame_idx / max(1, total_frames)) * 90))
 
     finally:
+        wall_sec = max(0.01, time.time() - start_time)
+        cpu_sec = max(0.0, time.process_time() - start_cpu)
         cap.release()
         writer.release()
         bird_writer.release()
@@ -196,6 +199,11 @@ def run_cv_pipeline(task_id: str, input_path: str, output_path: str):
         "safety_alerts": {
             "unattended_percent": round(100.0 * sum(1 for k, a in zip(frame_kid_counts, frame_adult_counts) if k > 0 and a == 0) / max(1, len(frame_kid_counts)), 1),
             "median_ratio": f"1:{int(np.median(frame_kid_counts)) // max(1, int(np.median(frame_adult_counts)))}" if frame_adult_counts and np.median(frame_adult_counts) > 0 else "0 Adults",
+        },
+        "cpu_metrics": {
+            "cpu_time_sec": round(cpu_sec, 2),
+            "wall_time_sec": round(wall_sec, 2),
+            "avg_cpu_percent": round(100.0 * cpu_sec / wall_sec, 1),
         },
     }
     tasks[task_id]["telemetry_summary"] = telemetry_summary

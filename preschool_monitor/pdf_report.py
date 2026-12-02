@@ -31,6 +31,9 @@ def generate_behaviour_pdf(report: Dict[str, Any], pdf_path: str):
     safety = report.get("safety_alerts", {})
     if safety:
         pdf.cell(0, 8, f"  Supervision Ratio (Median): {safety.get('median_ratio', 'N/A')}  |  Unattended Frames: {safety.get('unattended_percent', 0)}%", ln=True, fill=True)
+    cpu = report.get("cpu_metrics", {})
+    if cpu:
+        pdf.cell(0, 8, f"  CPU Time: {cpu.get('cpu_time_sec', 0)}s  |  Wall Time: {cpu.get('wall_time_sec', 0)}s  |  Avg CPU: {cpu.get('avg_cpu_percent', 0)}%", ln=True, fill=True)
     pdf.ln(4)
 
     # Behaviour Breakdown
