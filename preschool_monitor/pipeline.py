@@ -57,7 +57,11 @@ def run_cv_pipeline(task_id: str, input_path: str, output_path: str):
     height, width = sample_rot.shape[:2]
 
     temp_raw_output = os.path.join(OUTPUT_DIR, f"temp_raw_{task_id}.avi")
+    temp_bird_output = os.path.join(OUTPUT_DIR, f"temp_bird_{task_id}.avi")
+    temp_roi_output = os.path.join(OUTPUT_DIR, f"temp_roi_{task_id}.avi")
     writer = cv2.VideoWriter(temp_raw_output, cv2.VideoWriter_fourcc(*"MJPG"), fps, (width, height))
+    bird_writer = cv2.VideoWriter(temp_bird_output, cv2.VideoWriter_fourcc(*"MJPG"), fps, (720, 720))
+    roi_writer = cv2.VideoWriter(temp_roi_output, cv2.VideoWriter_fourcc(*"MJPG"), fps, (width, height))
 
     classifier = PerspectiveRoleClassifier()
     anchor_mgr = SeatedDeskAnchorManager(persistence_frames=75, min_confirm_frames=12)
@@ -144,6 +148,8 @@ def run_cv_pipeline(task_id: str, input_path: str, output_path: str):
             roi_mode = "FULL_FLOOR" if (stand_c > 0 or len(active_trails) > 0) else "DESK_ROI"
             annotated_frame = draw_annotations(frame, final_boxes, final_tids, final_roles, {"kids": kids_c, "adults": adults_c, "sit": sit_c, "stand": stand_c, "roi_mode": roi_mode}, behaviours=frame_behaviours, trails=active_trails)
             writer.write(annotated_frame)
+            bird_writer.write(homography.render_birdseye(frame, final_boxes, final_tids, final_roles, out_size=720))
+            roi_writer.write(homography.render_roi_mask(frame, roi_mode))
 
             frame_idx += 1
             elapsed = time.time() - start_time
@@ -154,13 +160,25 @@ def run_cv_pipeline(task_id: str, input_path: str, output_path: str):
     finally:
         cap.release()
         writer.release()
+        bird_writer.release()
+        roi_writer.release()
 
-    subprocess.run(
-        ["ffmpeg", "-y", "-i", temp_raw_output, "-c:v", "libx264", "-preset", "fast", "-crf", "22", "-pix_fmt", "yuv420p", "-movflags", "+faststart", output_path],
-        check=True,
-    )
-    if os.path.exists(temp_raw_output):
-        os.remove(temp_raw_output)
+    base_out = os.path.splitext(output_path)[0]
+    if base_out.endswith("_annotated"):
+        base_prefix = base_out[:-len("_annotated")]
+    else:
+        base_prefix = base_out
+    for tmp_p, dst_p in [
+        (temp_raw_output, output_path),
+        (temp_bird_output, f"{base_prefix}_birdseye.mp4"),
+        (temp_roi_output, f"{base_prefix}_roi.mp4"),
+    ]:
+        subprocess.run(
+            ["ffmpeg", "-y", "-i", tmp_p, "-c:v", "libx264", "-preset", "fast", "-crf", "22", "-pix_fmt", "yuv420p", "-movflags", "+faststart", dst_p],
+            check=True,
+        )
+        if os.path.exists(tmp_p):
+            os.remove(tmp_p)
 
     telemetry_summary = {
         "rotation_applied": rotate_code is not None,
