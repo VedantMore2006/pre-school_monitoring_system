@@ -28,6 +28,9 @@ def generate_behaviour_pdf(report: Dict[str, Any], pdf_path: str):
     pdf.set_font("Helvetica", "B", 11)
     pdf.cell(0, 8, f"  Students (Median / P90 / Max): {lm.get('median_frame_count', 0)} / {lm.get('p90_highest_frame_count', 0)} / {lm.get('max_simultaneous_kids', 0)}", ln=True, fill=True)
     pdf.cell(0, 8, f"  Adult Presence: {am.get('active_adult_presence_percent', 0)}%  |  Auto-Rotated: {report.get('rotation_applied', False)}", ln=True, fill=True)
+    safety = report.get("safety_alerts", {})
+    if safety:
+        pdf.cell(0, 8, f"  Supervision Ratio (Median): {safety.get('median_ratio', 'N/A')}  |  Unattended Frames: {safety.get('unattended_percent', 0)}%", ln=True, fill=True)
     pdf.ln(4)
 
     # Behaviour Breakdown

@@ -16,6 +16,7 @@ from .tracker import SeatedDeskAnchorManager, deduplicate_detections, is_wall_dr
 from .visualizer import draw_annotations
 from .behaviour import PeerConsensusBehaviourTracker
 from .pdf_report import generate_behaviour_pdf
+from .homography import ClassroomHomography
 
 tasks: Dict[str, Dict[str, Any]] = {}
 
@@ -62,6 +63,7 @@ def run_cv_pipeline(task_id: str, input_path: str, output_path: str):
     anchor_mgr = SeatedDeskAnchorManager(persistence_frames=75, min_confirm_frames=12)
     back_enhancer = MotionGuidedBackRowEnhancer(roi_y_ratio=0.48, upscale=2.0, motion_thresh=0.0015)
     beh_tracker = PeerConsensusBehaviourTracker(fps=fps, crop_dir=os.path.join(OUTPUT_DIR, f"crops_{task_id}"))
+    homography = ClassroomHomography()
 
     frame_kid_counts = []
     frame_adult_counts = []
@@ -104,7 +106,7 @@ def run_cv_pipeline(task_id: str, input_path: str, output_path: str):
                 kpts = results[0].keypoints.data.cpu().numpy() if results[0].keypoints is not None else [None] * len(boxes)
 
                 for bbox, tid, kp in zip(boxes, tids, kpts):
-                    if is_wall_drawing_or_chart(bbox, width, height):
+                    if is_wall_drawing_or_chart(bbox, width, height) or not homography.is_on_floorplan(bbox.tolist(), width, height):
                         continue
                     role = classifier.classify(int(tid), bbox, kp, height, width, all_boxes=boxes)
                     if role == "Kid":
@@ -139,7 +141,8 @@ def run_cv_pipeline(task_id: str, input_path: str, output_path: str):
             frame_adult_counts.append(adults_c)
 
             active_trails = {int(t): list(beh_tracker.trails[int(t)]) for t in final_tids if int(t) in beh_tracker.trails and frame_behaviours.get(int(t), "Seated") in ("Standing/Jumping", "Moving")}
-            annotated_frame = draw_annotations(frame, final_boxes, final_tids, final_roles, {"kids": kids_c, "adults": adults_c, "sit": sit_c, "stand": stand_c}, behaviours=frame_behaviours, trails=active_trails)
+            roi_mode = "FULL_FLOOR" if (stand_c > 0 or len(active_trails) > 0) else "DESK_ROI"
+            annotated_frame = draw_annotations(frame, final_boxes, final_tids, final_roles, {"kids": kids_c, "adults": adults_c, "sit": sit_c, "stand": stand_c, "roi_mode": roi_mode}, behaviours=frame_behaviours, trails=active_trails)
             writer.write(annotated_frame)
 
             frame_idx += 1
@@ -172,6 +175,10 @@ def run_cv_pipeline(task_id: str, input_path: str, output_path: str):
             "median_adults": int(np.median(frame_adult_counts)) if frame_adult_counts else 0,
         },
         "behaviour_summary": beh_tracker.get_summary(frame_idx),
+        "safety_alerts": {
+            "unattended_percent": round(100.0 * sum(1 for k, a in zip(frame_kid_counts, frame_adult_counts) if k > 0 and a == 0) / max(1, len(frame_kid_counts)), 1),
+            "median_ratio": f"1:{int(np.median(frame_kid_counts)) // max(1, int(np.median(frame_adult_counts)))}" if frame_adult_counts and np.median(frame_adult_counts) > 0 else "0 Adults",
+        },
     }
     tasks[task_id]["telemetry_summary"] = telemetry_summary
     tasks[task_id]["progress"] = 100

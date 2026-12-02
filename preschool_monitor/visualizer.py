@@ -28,15 +28,19 @@ def draw_annotations(
     stand_c = live_counts.get("stand", 0)
     kids_c = live_counts.get("kids", 0)
     adults_c = live_counts.get("adults", 0)
+    roi_mode = live_counts.get("roi_mode", "DESK_ROI")
 
-    cv2.rectangle(out, (0, 0), (W, 46), (15, 23, 42), -1)
+    ratio_str = f"1:{kids_c // adults_c}" if adults_c > 0 else "0 ADULTS!"
+    alert_active = (adults_c == 0 and kids_c > 0)
+
+    cv2.rectangle(out, (0, 0), (W, 46), (120, 20, 20) if alert_active else (15, 23, 42), -1)
     if W < 800:
-        hud_text = f"Kids: {kids_c} (Sit:{sit_c} | Stand:{stand_c}) | Adults: {adults_c}"
-        cv2.putText(out, hud_text, (10, 27), cv2.FONT_HERSHEY_DUPLEX, 0.50, (255, 255, 255), 1, cv2.LINE_AA)
+        hud_text = f"Kids:{kids_c}(S:{sit_c}|St:{stand_c}) Ad:{adults_c} [{ratio_str}]"
+        cv2.putText(out, hud_text, (10, 27), cv2.FONT_HERSHEY_DUPLEX, 0.48, (255, 255, 255), 1, cv2.LINE_AA)
     else:
-        hud_text = f"LIVE  |  Kids: {kids_c} (Sit: {sit_c} | Stand: {stand_c})  |  Adults: {adults_c}"
-        cv2.putText(out, hud_text, (18, 30), cv2.FONT_HERSHEY_DUPLEX, 0.70, (255, 255, 255), 2, cv2.LINE_AA)
-        cv2.putText(out, "PRESCHOOL SPATIAL AI (DAY 5)", (W - 285, 27), cv2.FONT_HERSHEY_SIMPLEX, 0.50, (200, 200, 200), 1, cv2.LINE_AA)
+        hud_text = f"LIVE | Kids: {kids_c} (Sit:{sit_c} | Stand:{stand_c}) | Adults: {adults_c} | Ratio: {ratio_str}"
+        cv2.putText(out, hud_text, (15, 30), cv2.FONT_HERSHEY_DUPLEX, 0.64, (255, 255, 255), 2, cv2.LINE_AA)
+        cv2.putText(out, f"ROI: {roi_mode}", (W - 185, 28), cv2.FONT_HERSHEY_SIMPLEX, 0.50, (200, 220, 255), 1, cv2.LINE_AA)
 
     short_map = {"Seated": "Sit", "Standing/Jumping": "Stand", "Moving": "Move", "Head_Down": "Low"}
 
