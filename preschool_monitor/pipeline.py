@@ -6,7 +6,7 @@ from typing import Dict, Any
 import cv2
 import numpy as np
 import torch
-from ultralytics import YOLO
+from ultralytics import YOLO, RTDETR
 
 from .config import UPLOAD_DIR, OUTPUT_DIR, ensure_bytetrack_config
 from .orientation import detect_best_orientation, apply_rotation
@@ -21,11 +21,16 @@ from .homography import ClassroomHomography
 tasks: Dict[str, Dict[str, Any]] = {}
 
 
-def run_cv_pipeline(task_id: str, input_path: str, output_path: str):
-    """Run the full YOLOv8-Pose + ByteTrack + Motion-Guided Back-Row Enhancement pipeline."""
+def run_cv_pipeline(task_id: str, input_path: str, output_path: str, model_weights: str = "yolov8s-pose.pt", custom_model: Any = None):
+    """Run the full Pose/Detection + ByteTrack + Motion-Guided Back-Row Enhancement pipeline."""
     bytetrack_cfg = ensure_bytetrack_config()
     device = 0 if torch.cuda.is_available() else "cpu"
-    model = YOLO("yolov8s-pose.pt")
+    if custom_model is not None:
+        model = custom_model
+    elif str(model_weights).lower().startswith("rtdetr"):
+        model = RTDETR(model_weights)
+    else:
+        model = YOLO(model_weights)
 
     cap = cv2.VideoCapture(input_path)
     ret_test, first_frame = cap.read() if cap.isOpened() else (False, None)
@@ -75,6 +80,9 @@ def run_cv_pipeline(task_id: str, input_path: str, output_path: str):
 
     start_time = time.time()
     start_cpu = time.process_time()
+    t_core_sum = 0.0
+    t_spatial_sum = 0.0
+    t_io_sum = 0.0
     frame_idx = 0
 
     try:
@@ -91,6 +99,7 @@ def run_cv_pipeline(task_id: str, input_path: str, output_path: str):
             frame = apply_rotation(frame, rotate_code)
             frame_infer = apply_clahe_if_dark(frame)
 
+            _t0 = time.perf_counter()
             results = model.track(
                 source=frame_infer,
                 classes=[0],
@@ -147,10 +156,20 @@ def run_cv_pipeline(task_id: str, input_path: str, output_path: str):
 
             active_trails = {int(t): list(beh_tracker.trails[int(t)]) for t in final_tids if int(t) in beh_tracker.trails and frame_behaviours.get(int(t), "Seated") in ("Standing/Jumping", "Moving")}
             roi_mode = "FULL_FLOOR" if (stand_c > 0 or len(active_trails) > 0) else "DESK_ROI"
+            _t1 = time.perf_counter()
+            t_core_sum += (_t1 - _t0)
+
+            bird_img = homography.render_birdseye(frame, final_boxes, final_tids, final_roles, out_size=720)
+            roi_img = homography.render_roi_mask(frame, roi_mode)
+            _t2 = time.perf_counter()
+            t_spatial_sum += (_t2 - _t1)
+
             annotated_frame = draw_annotations(frame, final_boxes, final_tids, final_roles, {"kids": kids_c, "adults": adults_c, "sit": sit_c, "stand": stand_c, "roi_mode": roi_mode}, behaviours=frame_behaviours, trails=active_trails)
             writer.write(annotated_frame)
-            bird_writer.write(homography.render_birdseye(frame, final_boxes, final_tids, final_roles, out_size=720))
-            roi_writer.write(homography.render_roi_mask(frame, roi_mode))
+            bird_writer.write(bird_img)
+            roi_writer.write(roi_img)
+            _t3 = time.perf_counter()
+            t_io_sum += (_t3 - _t2)
 
             frame_idx += 1
             elapsed = time.time() - start_time
@@ -201,9 +220,17 @@ def run_cv_pipeline(task_id: str, input_path: str, output_path: str):
             "median_ratio": f"1:{int(np.median(frame_kid_counts)) // max(1, int(np.median(frame_adult_counts)))}" if frame_adult_counts and np.median(frame_adult_counts) > 0 else "0 Adults",
         },
         "cpu_metrics": {
+            "model_weights": model_weights,
             "cpu_time_sec": round(cpu_sec, 2),
             "wall_time_sec": round(wall_sec, 2),
             "avg_cpu_percent": round(100.0 * cpu_sec / wall_sec, 1),
+            "avg_t_core_ms": round(1000.0 * t_core_sum / max(1, frame_idx), 2),
+            "avg_t_spatial_ms": round(1000.0 * t_spatial_sum / max(1, frame_idx), 2),
+            "avg_t_io_ms": round(1000.0 * t_io_sum / max(1, frame_idx), 2),
+            "avg_t_total_ms": round(1000.0 * (t_core_sum + t_spatial_sum + t_io_sum) / max(1, frame_idx), 2),
+            "actual_fps": round(frame_idx / max(1e-6, t_core_sum + t_spatial_sum + t_io_sum), 2),
+            "ideal_core_fps": round(frame_idx / max(1e-6, t_core_sum), 2),
+            "visual_io_overhead_percent": round(100.0 * (t_spatial_sum + t_io_sum) / max(1e-6, t_core_sum + t_spatial_sum + t_io_sum), 1),
         },
     }
     tasks[task_id]["telemetry_summary"] = telemetry_summary
