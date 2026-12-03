@@ -194,6 +194,42 @@ When building behaviour analytics on CCTV, do you rely on bounding-box geometry 
 
 ---
 
+## Day 8
+
+```text
+I started Day 8 planning to swap our AI model for a newer one — and ended up discovering that the real bottleneck wasn't the model at all.
+
+Multi-Model Benchmark & Static-First Geometry Discovery — Day 8
+
+Today's original goal was to benchmark 5 detection architectures on our classroom clips and measure where our CPU time was actually going.
+
+1. The Multi-Model Benchmark (Actual Figures)
+- Model A (YOLOv8s-Pose, baseline): 26 / 23 median kids | 5.44–6.12 Actual FPS (9.12–10.41 Ideal Core FPS) | 15.8% false adults on Clip 1
+- Model B (YOLO11s-Pose): 20 / 18 median kids | 5.54–6.28 FPS | 0.0% false adults
+- Model C (YOLO26s-Pose): 22 / 19 median kids | 5.41–6.08 FPS | 0.0% false adults
+- Model D (YOLOv9s): 26 / 26 median kids | 4.87–5.52 FPS | 0.0% false adults
+- Model E (RT-DETR-L): 42 / 34 median kids (over-counting) | 3.03–3.43 FPS
+
+2. The Real Bottleneck & Static-First Geometry Discovery
+Our stage-breakdown formulas showed 34.5%–41.7% of frame time was spent on Visual/IO overhead, not AI. Worse, running full-frame inference on static desks and walls wastes compute while tiny back-row students blend into the background.
+
+So I reversed the logic: calibrate the lighting-invariant static room geometry once over 500 frames, then isolate only the non-static regions.
+
+The CPU & Efficiency Calculation:
+- Full-frame pipeline (Day 7 baseline): 3.2–3.3 FPS, 117.7%–157.0% CPU, 179.9s–349.8s wall time.
+- Static-First Geometry separation (local CPU, no GPU): 93.5–102.0 FPS, 5.77s–11.87s wall time (~29x–31x faster spatial filtering).
+- Static room ignored: 84.1% (Clip 1) to 93.0% (Clip 6) — leaving only 7.0%–15.9% of the frame that actually needs heavy AI inspection.
+
+Next Step (Day 9)
+Extract and upscale only those 7.0%–15.9% dynamic regions into our locked-in YOLOv8s-Pose pipeline and eliminate redundant video-writer overhead in backend mode.
+
+Benchmark table & Static vs. Dynamic projection images attached 👇
+
+#ComputerVision #ObjectTracking #BehaviourTracking #PreschoolTracking #EdTech #ArtificialIntelligence #SaaS #BuildInPublic #VitalnVectors
+```
+
+---
+
 ## Day 7
 
 ```text
@@ -214,6 +250,42 @@ Add CPU/FPS stage-breakdown profiling formulas and benchmark multiple detection 
 Day 7 demo video attached 👇
 
 #ComputerVision #Ultralytics #YOLOv8 #ObjectTracking #BehaviourTracking #PreschoolTracking #OpenCV #EdTech #ArtificialIntelligence #SaaS #BuildInPublic #VitalnVectors
+```
+
+---
+
+## Day 8
+
+```text
+I started Day 8 planning to swap our AI model for a newer one — and ended up discovering that the real bottleneck wasn't the model at all.
+
+Multi-Model Benchmark & Static-First Geometry Discovery — Day 8
+
+Today's original goal was to benchmark 5 detection architectures on our classroom clips and measure where our CPU time was actually going.
+
+1. The Multi-Model Benchmark (Actual Figures)
+- Model A (YOLOv8s-Pose, baseline): 26 / 23 median kids | 5.44–6.12 Actual FPS (9.12–10.41 Ideal Core FPS) | 15.8% false adults on Clip 1
+- Model B (YOLO11s-Pose): 20 / 18 median kids | 5.54–6.28 FPS | 0.0% false adults
+- Model C (YOLO26s-Pose): 22 / 19 median kids | 5.41–6.08 FPS | 0.0% false adults
+- Model D (YOLOv9s): 26 / 26 median kids | 4.87–5.52 FPS | 0.0% false adults
+- Model E (RT-DETR-L): 42 / 34 median kids (over-counting) | 3.03–3.43 FPS
+
+2. The Real Bottleneck & Static-First Geometry Discovery
+Our stage-breakdown formulas showed 34.5%–41.7% of frame time was spent on Visual/IO overhead, not AI. Worse, running full-frame inference on static desks and walls wastes compute while tiny back-row students blend into the background.
+
+So I reversed the logic: calibrate the lighting-invariant static room geometry once over 500 frames, then isolate only the non-static regions.
+
+The CPU & Efficiency Calculation:
+- Full-frame pipeline (Day 7 baseline): 3.2–3.3 FPS, 117.7%–157.0% CPU, 179.9s–349.8s wall time.
+- Static-First Geometry separation (local CPU, no GPU): 93.5–102.0 FPS, 5.77s–11.87s wall time (~29x–31x faster spatial filtering).
+- Static room ignored: 84.1% (Clip 1) to 93.0% (Clip 6) — leaving only 7.0%–15.9% of the frame that actually needs heavy AI inspection.
+
+Next Step (Day 9)
+Extract and upscale only those 7.0%–15.9% dynamic regions into our locked-in YOLOv8s-Pose pipeline and eliminate redundant video-writer overhead in backend mode.
+
+Benchmark table & Static vs. Dynamic projection images attached 👇
+
+#ComputerVision #ObjectTracking #BehaviourTracking #PreschoolTracking #EdTech #ArtificialIntelligence #SaaS #BuildInPublic #VitalnVectors
 ```
 
 ---
@@ -250,6 +322,42 @@ Day 6 before-and-after demo video attached 👇
 
 ---
 
+## Day 8
+
+```text
+I started Day 8 planning to swap our AI model for a newer one — and ended up discovering that the real bottleneck wasn't the model at all.
+
+Multi-Model Benchmark & Static-First Geometry Discovery — Day 8
+
+Today's original goal was to benchmark 5 detection architectures on our classroom clips and measure where our CPU time was actually going.
+
+1. The Multi-Model Benchmark (Actual Figures)
+- Model A (YOLOv8s-Pose, baseline): 26 / 23 median kids | 5.44–6.12 Actual FPS (9.12–10.41 Ideal Core FPS) | 15.8% false adults on Clip 1
+- Model B (YOLO11s-Pose): 20 / 18 median kids | 5.54–6.28 FPS | 0.0% false adults
+- Model C (YOLO26s-Pose): 22 / 19 median kids | 5.41–6.08 FPS | 0.0% false adults
+- Model D (YOLOv9s): 26 / 26 median kids | 4.87–5.52 FPS | 0.0% false adults
+- Model E (RT-DETR-L): 42 / 34 median kids (over-counting) | 3.03–3.43 FPS
+
+2. The Real Bottleneck & Static-First Geometry Discovery
+Our stage-breakdown formulas showed 34.5%–41.7% of frame time was spent on Visual/IO overhead, not AI. Worse, running full-frame inference on static desks and walls wastes compute while tiny back-row students blend into the background.
+
+So I reversed the logic: calibrate the lighting-invariant static room geometry once over 500 frames, then isolate only the non-static regions.
+
+The CPU & Efficiency Calculation:
+- Full-frame pipeline (Day 7 baseline): 3.2–3.3 FPS, 117.7%–157.0% CPU, 179.9s–349.8s wall time.
+- Static-First Geometry separation (local CPU, no GPU): 93.5–102.0 FPS, 5.77s–11.87s wall time (~29x–31x faster spatial filtering).
+- Static room ignored: 84.1% (Clip 1) to 93.0% (Clip 6) — leaving only 7.0%–15.9% of the frame that actually needs heavy AI inspection.
+
+Next Step (Day 9)
+Extract and upscale only those 7.0%–15.9% dynamic regions into our locked-in YOLOv8s-Pose pipeline and eliminate redundant video-writer overhead in backend mode.
+
+Benchmark table & Static vs. Dynamic projection images attached 👇
+
+#ComputerVision #ObjectTracking #BehaviourTracking #PreschoolTracking #EdTech #ArtificialIntelligence #SaaS #BuildInPublic #VitalnVectors
+```
+
+---
+
 ## Day 7
 
 ```text
@@ -270,4 +378,40 @@ Add CPU/FPS stage-breakdown profiling formulas and benchmark multiple detection 
 Day 7 demo video attached 👇
 
 #ComputerVision #Ultralytics #YOLOv8 #ObjectTracking #BehaviourTracking #PreschoolTracking #OpenCV #EdTech #ArtificialIntelligence #SaaS #BuildInPublic #VitalnVectors
+```
+
+---
+
+## Day 8
+
+```text
+I started Day 8 planning to swap our AI model for a newer one — and ended up discovering that the real bottleneck wasn't the model at all.
+
+Multi-Model Benchmark & Static-First Geometry Discovery — Day 8
+
+Today's original goal was to benchmark 5 detection architectures on our classroom clips and measure where our CPU time was actually going.
+
+1. The Multi-Model Benchmark (Actual Figures)
+- Model A (YOLOv8s-Pose, baseline): 26 / 23 median kids | 5.44–6.12 Actual FPS (9.12–10.41 Ideal Core FPS) | 15.8% false adults on Clip 1
+- Model B (YOLO11s-Pose): 20 / 18 median kids | 5.54–6.28 FPS | 0.0% false adults
+- Model C (YOLO26s-Pose): 22 / 19 median kids | 5.41–6.08 FPS | 0.0% false adults
+- Model D (YOLOv9s): 26 / 26 median kids | 4.87–5.52 FPS | 0.0% false adults
+- Model E (RT-DETR-L): 42 / 34 median kids (over-counting) | 3.03–3.43 FPS
+
+2. The Real Bottleneck & Static-First Geometry Discovery
+Our stage-breakdown formulas showed 34.5%–41.7% of frame time was spent on Visual/IO overhead, not AI. Worse, running full-frame inference on static desks and walls wastes compute while tiny back-row students blend into the background.
+
+So I reversed the logic: calibrate the lighting-invariant static room geometry once over 500 frames, then isolate only the non-static regions.
+
+The CPU & Efficiency Calculation:
+- Full-frame pipeline (Day 7 baseline): 3.2–3.3 FPS, 117.7%–157.0% CPU, 179.9s–349.8s wall time.
+- Static-First Geometry separation (local CPU, no GPU): 93.5–102.0 FPS, 5.77s–11.87s wall time (~29x–31x faster spatial filtering).
+- Static room ignored: 84.1% (Clip 1) to 93.0% (Clip 6) — leaving only 7.0%–15.9% of the frame that actually needs heavy AI inspection.
+
+Next Step (Day 9)
+Extract and upscale only those 7.0%–15.9% dynamic regions into our locked-in YOLOv8s-Pose pipeline and eliminate redundant video-writer overhead in backend mode.
+
+Benchmark table & Static vs. Dynamic projection images attached 👇
+
+#ComputerVision #ObjectTracking #BehaviourTracking #PreschoolTracking #EdTech #ArtificialIntelligence #SaaS #BuildInPublic #VitalnVectors
 ```
