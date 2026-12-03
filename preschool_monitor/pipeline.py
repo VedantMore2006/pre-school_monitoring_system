@@ -22,7 +22,7 @@ from .static_dynamic import StaticEnvironmentModel
 tasks: Dict[str, Dict[str, Any]] = {}
 
 
-def run_cv_pipeline(task_id: str, input_path: str, output_path: str, model_weights: str = "yolov8s-pose.pt", custom_model: Any = None, dynamic_mode: bool = False):
+def run_cv_pipeline(task_id: str, input_path: str, output_path: str, model_weights: str = "yolov8s-pose.pt", custom_model: Any = None, dynamic_mode: bool = True):
     """Run the full Pose/Detection + ByteTrack + Motion-Guided Back-Row Enhancement pipeline."""
     bytetrack_cfg = ensure_bytetrack_config()
     device = 0 if torch.cuda.is_available() else "cpu"
@@ -65,9 +65,11 @@ def run_cv_pipeline(task_id: str, input_path: str, output_path: str, model_weigh
     temp_raw_output = os.path.join(OUTPUT_DIR, f"temp_raw_{task_id}.avi")
     temp_bird_output = os.path.join(OUTPUT_DIR, f"temp_bird_{task_id}.avi")
     temp_roi_output = os.path.join(OUTPUT_DIR, f"temp_roi_{task_id}.avi")
+    temp_dyn_output = os.path.join(OUTPUT_DIR, f"temp_dyn_{task_id}.avi")
     writer = cv2.VideoWriter(temp_raw_output, cv2.VideoWriter_fourcc(*"MJPG"), fps, (width, height))
     bird_writer = cv2.VideoWriter(temp_bird_output, cv2.VideoWriter_fourcc(*"MJPG"), fps, (720, 720))
     roi_writer = cv2.VideoWriter(temp_roi_output, cv2.VideoWriter_fourcc(*"MJPG"), fps, (width, height))
+    dyn_writer = cv2.VideoWriter(temp_dyn_output, cv2.VideoWriter_fourcc(*"MJPG"), fps, (width, height)) if dynamic_mode else None
 
     classifier = PerspectiveRoleClassifier()
     anchor_mgr = SeatedDeskAnchorManager(persistence_frames=75, min_confirm_frames=12)
@@ -183,6 +185,8 @@ def run_cv_pipeline(task_id: str, input_path: str, output_path: str, model_weigh
             writer.write(annotated_frame)
             bird_writer.write(bird_img)
             roi_writer.write(roi_img)
+            if dyn_writer is not None and static_env is not None:
+                dyn_writer.write(static_env.render_blank_canvas(width, height, final_boxes, final_tids, final_roles))
             _t3 = time.perf_counter()
             t_io_sum += (_t3 - _t2)
 
@@ -199,17 +203,22 @@ def run_cv_pipeline(task_id: str, input_path: str, output_path: str, model_weigh
         writer.release()
         bird_writer.release()
         roi_writer.release()
+        if dyn_writer is not None:
+            dyn_writer.release()
 
     base_out = os.path.splitext(output_path)[0]
     if base_out.endswith("_annotated"):
         base_prefix = base_out[:-len("_annotated")]
     else:
         base_prefix = base_out
-    for tmp_p, dst_p in [
+    encode_pairs = [
         (temp_raw_output, output_path),
         (temp_bird_output, f"{base_prefix}_birdseye.mp4"),
         (temp_roi_output, f"{base_prefix}_roi.mp4"),
-    ]:
+    ]
+    if dynamic_mode and os.path.exists(temp_dyn_output):
+        encode_pairs.append((temp_dyn_output, f"{base_prefix}_dynamic.mp4"))
+    for tmp_p, dst_p in encode_pairs:
         subprocess.run(
             ["ffmpeg", "-y", "-i", tmp_p, "-c:v", "libx264", "-preset", "fast", "-crf", "22", "-pix_fmt", "yuv420p", "-movflags", "+faststart", dst_p],
             check=True,
