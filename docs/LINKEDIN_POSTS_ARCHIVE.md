@@ -163,3 +163,111 @@ Day 4 before-and-after demo video attached 👇
 
 #ComputerVision #ObjectTracking #BuildInPublic #EdTech #ArtificialIntelligence #SaaS #Python #VitalnVectors
 ```
+
+---
+
+## Day 5
+
+```text
+Counting students in a classroom is step one. Knowing whether they are sitting, standing, or leaving the room is where real safety monitoring begins.
+
+Student Behaviour Tracking & Automated PDF Reports — Day 5
+
+Today, I expanded our preschool spatial monitoring module (built with Ultralytics YOLOv8-Pose, ByteTrack, and OpenCV) beyond headcounts into real-time behaviour analytics and automated reporting.
+
+What Works on Day 5 (Watch the 35s Demo Below)
+- Automated PDF Behaviour Reports (First 5s): Every processed video now generates a color-coded PDF with Sitting vs. Standing breakdowns, room exit/return timestamps, and cropped event snapshots.
+- Live Sit / Stand HUD & Motion Trails: Tracks per-student posture ([Sit], [Stand], [Move]) and draws trajectory trails behind moving students.
+- Validated Across 6 Classrooms: Quiet seated classes scored 96.4% Seated, exam halls captured 13.7% Head-Down, and active classes flagged 30–43% Standing/Jumping.
+
+Honest Limitation Found Today (Clip 1)
+- In Clip 1, almost all students are standing, yet our aspect-ratio heuristic labeled 20 as [Sit] and 8 as [Stand] because angled/occluded standing kids look shorter in 2D bounding boxes.
+- Fixing this with pose-keypoint hip-to-ankle geometry (instead of box aspect ratio) is tomorrow's top priority.
+
+Next Step (Day 6)
+Calibrate pose-based standing vs. sitting detection and connect the packaged preschool_monitor module into our broader multimodal SaaS platform.
+
+When building behaviour analytics on CCTV, do you rely on bounding-box geometry or full skeleton keypoints? 👇
+
+#ComputerVision #Ultralytics #YOLOv8 #ObjectTracking #BehaviourTracking #PreschoolTracking #OpenCV #EdTech #ArtificialIntelligence #SaaS #BuildInPublic #VitalnVectors
+```
+
+---
+
+## Day 7
+
+```text
+What if a classroom camera could project students onto a flat 2D floorplan and alert you the second a room is left unattended?
+
+Top-Down Floorplan Projection, Dynamic ROI & Safety Alerts — Day 7
+
+Today, I added camera-independent spatial mapping and real-time supervision safety alerts to our preschool_monitor module (built with Ultralytics YOLOv8-Pose, BoT-SORT, and OpenCV).
+
+What Works on Day 7 (Watch the 3-View Demo Below)
+- Bird's-Eye Floorplan Projection: Warps the tilted CCTV view onto a flat 720x720 top-down map, plotting every student (green) and teacher (gold) in real time.
+- Canny-Guided Dynamic ROI: Automatically dims blank upper walls and ceilings while keeping desk rows, back-row heads, and side teachers brightly active.
+- Live Supervision Ratio & Unattended Alerts: Displays live Adult:Kid ratio (e.g. 1:23) on the HUD, triggers a red 0 ADULTS! alert banner when unattended (84.2% in Clip 1, 28.6% in Clip 6), and logs CPU + safety metrics (117%–157% CPU baseline) into automated PDF reports.
+
+Next Step (Day 8)
+Add CPU/FPS stage-breakdown profiling formulas and benchmark multiple detection architectures (YOLO26, YOLO11, YOLOv9, RT-DETR, MediaPipe) to lock in the final model architecture.
+
+Day 7 demo video attached 👇
+
+#ComputerVision #Ultralytics #YOLOv8 #ObjectTracking #BehaviourTracking #PreschoolTracking #OpenCV #EdTech #ArtificialIntelligence #SaaS #BuildInPublic #VitalnVectors
+```
+
+---
+
+## Day 6
+
+```text
+What if a classroom vision system could adapt to a brand-new camera angle without rewriting a single hardcoded threshold?
+
+Fixing Teacher Detection & Standing/Sitting Accuracy — Day 6
+
+Yesterday, our behaviour tracker hit two real-world walls:
+1. In an active classroom where desks hid students' legs (Clip 1), only 43.1% were marked Standing.
+2. In another classroom with a different camera angle (Clip 6), the standing teacher was missed 99% of the time (1.1% Adult) because our fixed height formula didn't fit the new angle.
+
+Today, I replaced brittle static rules with relative, geometry-aware logic inside our preschool_monitor module (built with Ultralytics YOLOv8-Pose, BoT-SORT, and OpenCV).
+
+What Changed & Actual Results (Day 5 -> Day 6)
+- Relative Depth-Peer Teacher Detection: Instead of a fixed camera formula, each person is compared against nearby peers at the same depth (1.45x taller = Adult). Teacher detection in Clip 6 jumped from 1.1% -> 71.4% (median 1 Adult) with zero camera-specific tuning.
+- Knee-Angle Bench-Corner Veto: When a child sits at the edge of a bench with legs visible, checking the hip-knee-ankle angle (<= 125 deg = Seated) stops false Standing labels.
+- Desk-Occluded Fallback + 7-Frame Hysteresis: Standing accuracy in Clip 1 jumped from 43.1% -> 74.7% while keeping labels smooth.
+- Anchor-Gated Back-Row Boxes: Eliminated 1-frame microsecond box flickering.
+
+Current Limitations
+- In Clip 1, ~15.8% of frames still show brief borderline Adult flips, and ~25% of heavily occluded standing kids still read as Seated.
+
+Next Step (Day 7)
+Test Dynamic ROI + Perspective Projection (Homography) so walls and posters are automatically excluded on any camera angle.
+
+Day 6 before-and-after demo video attached 👇
+
+#ComputerVision #Ultralytics #YOLOv8 #ObjectTracking #BehaviourTracking #PreschoolTracking #OpenCV #EdTech #ArtificialIntelligence #SaaS #BuildInPublic #VitalnVectors
+```
+
+---
+
+## Day 7
+
+```text
+What if a classroom camera could project students onto a flat 2D floorplan and alert you the second a room is left unattended?
+
+Top-Down Floorplan Projection, Dynamic ROI & Safety Alerts — Day 7
+
+Today, I added camera-independent spatial mapping and real-time supervision safety alerts to our preschool_monitor module (built with Ultralytics YOLOv8-Pose, BoT-SORT, and OpenCV).
+
+What Works on Day 7 (Watch the 3-View Demo Below)
+- Bird's-Eye Floorplan Projection: Warps the tilted CCTV view onto a flat 720x720 top-down map, plotting every student (green) and teacher (gold) in real time.
+- Canny-Guided Dynamic ROI: Automatically dims blank upper walls and ceilings while keeping desk rows, back-row heads, and side teachers brightly active.
+- Live Supervision Ratio & Unattended Alerts: Displays live Adult:Kid ratio (e.g. 1:23) on the HUD, triggers a red 0 ADULTS! alert banner when unattended (84.2% in Clip 1, 28.6% in Clip 6), and logs CPU + safety metrics (117%–157% CPU baseline) into automated PDF reports.
+
+Next Step (Day 8)
+Add CPU/FPS stage-breakdown profiling formulas and benchmark multiple detection architectures (YOLO26, YOLO11, YOLOv9, RT-DETR, MediaPipe) to lock in the final model architecture.
+
+Day 7 demo video attached 👇
+
+#ComputerVision #Ultralytics #YOLOv8 #ObjectTracking #BehaviourTracking #PreschoolTracking #OpenCV #EdTech #ArtificialIntelligence #SaaS #BuildInPublic #VitalnVectors
+```

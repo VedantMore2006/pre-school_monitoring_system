@@ -17,11 +17,12 @@ from .visualizer import draw_annotations
 from .behaviour import PeerConsensusBehaviourTracker
 from .pdf_report import generate_behaviour_pdf
 from .homography import ClassroomHomography
+from .static_dynamic import StaticEnvironmentModel
 
 tasks: Dict[str, Dict[str, Any]] = {}
 
 
-def run_cv_pipeline(task_id: str, input_path: str, output_path: str, model_weights: str = "yolov8s-pose.pt", custom_model: Any = None):
+def run_cv_pipeline(task_id: str, input_path: str, output_path: str, model_weights: str = "yolov8s-pose.pt", custom_model: Any = None, dynamic_mode: bool = False):
     """Run the full Pose/Detection + ByteTrack + Motion-Guided Back-Row Enhancement pipeline."""
     bytetrack_cfg = ensure_bytetrack_config()
     device = 0 if torch.cuda.is_available() else "cpu"
@@ -73,6 +74,8 @@ def run_cv_pipeline(task_id: str, input_path: str, output_path: str, model_weigh
     back_enhancer = MotionGuidedBackRowEnhancer(roi_y_ratio=0.48, upscale=2.0, motion_thresh=0.0015)
     beh_tracker = PeerConsensusBehaviourTracker(fps=fps, crop_dir=os.path.join(OUTPUT_DIR, f"crops_{task_id}"))
     homography = ClassroomHomography()
+    static_env = StaticEnvironmentModel() if dynamic_mode else None
+    motion_active_frames = 0
 
     frame_kid_counts = []
     frame_adult_counts = []
@@ -100,16 +103,28 @@ def run_cv_pipeline(task_id: str, input_path: str, output_path: str, model_weigh
             frame_infer = apply_clahe_if_dark(frame)
 
             _t0 = time.perf_counter()
-            results = model.track(
-                source=frame_infer,
-                classes=[0],
-                conf=0.08,
-                iou=0.45,
-                imgsz=960 if width < 960 else 1080,
-                tracker=bytetrack_cfg,
-                persist=True,
-                device=device,
-                verbose=False,
+            run_detector = True
+            if dynamic_mode and static_env is not None:
+                motion_rois = static_env.extract_motion_rois(frame_infer)
+                if len(motion_rois) > 0:
+                    motion_active_frames += 1
+                elif frame_idx % 30 != 0:
+                    run_detector = False
+
+            results = (
+                model.track(
+                    source=frame_infer,
+                    classes=[0],
+                    conf=0.08,
+                    iou=0.45,
+                    imgsz=960 if width < 960 else 1080,
+                    tracker=bytetrack_cfg,
+                    persist=True,
+                    device=device,
+                    verbose=False,
+                )
+                if run_detector
+                else [type("EmptyRes", (), {"boxes": None, "keypoints": None})()]
             )
 
             detected_boxes, detected_tids, detected_roles, raw_track_tuples = [], [], [], []
@@ -221,6 +236,8 @@ def run_cv_pipeline(task_id: str, input_path: str, output_path: str, model_weigh
         },
         "cpu_metrics": {
             "model_weights": model_weights,
+            "dynamic_mode": dynamic_mode,
+            "motion_active_frames_percent": round(100.0 * motion_active_frames / max(1, frame_idx), 1) if dynamic_mode else 100.0,
             "cpu_time_sec": round(cpu_sec, 2),
             "wall_time_sec": round(wall_sec, 2),
             "avg_cpu_percent": round(100.0 * cpu_sec / wall_sec, 1),
