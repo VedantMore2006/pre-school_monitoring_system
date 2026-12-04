@@ -12,6 +12,8 @@ What if the number everyone just assumes in a vision pipeline turns out to be wr
 
 From Guessed Constants to Measured Constants
 
+This is Day 9 of building out our preschool monitoring system, one module of a broader multimodal SaaS platform for preschools, and it starts with a number most pipelines never question.
+
 Most computer vision pipelines pick a calibration window - "500 frames," "a few seconds," whatever feels safe - and move on without ever checking if that number is actually earning its compute.
 
 But a calibration window is a cost paid on every single video, every single time.
@@ -45,6 +47,8 @@ What started as one constant I didn't want to leave unquestioned turned into the
 What if the fastest way to speed up a vision pipeline is deciding what the model should never have to look at?
 
 From Full-Frame Inference to Static-First Geometry
+
+This classroom monitoring module is one piece of a broader multimodal SaaS platform for preschools, and Day 9 was spent making sure the pipeline stops wasting compute on walls and empty desks.
 
 Most CCTV-based detection pipelines run full-frame inference on every single frame. But in most fixed-camera CCTV scenarios, roughly 60-80% of the environment never changes shot after shot, whatever the setting. For our classroom specifically, that number was 60-88%: the walls, the ceiling, the empty desks, staying exactly the same frame after frame.
 
@@ -80,6 +84,8 @@ What if a child moving in a video could still get flagged as part of the static 
 
 When Edges Move but the Middle Doesn't
 
+Part of the same Day 9 push on our preschool monitoring system, this bug showed up right after the static-first geometry engine went in.
+
 A child shifts slightly in his seat. The system draws his shoulders and head correctly, then leaves a black hole where his chest should be.
 
 Here is why: the outer boundary of a moving object, a shirt edge or a shoulder line, shifts enough to register as motion, but the solid-colored center of the torso barely changes in pixel value. My motion-detector quietly classified that center as static. Real children were coming out as hollow silhouettes with holes punched through the middle.
@@ -111,6 +117,8 @@ The real bug is rarely in the model. It is in what "moving" even means at the pi
 What if the real test of a good result is not the benchmark, but how hard you try to break it afterward?
 
 From Experiment to Production
+
+This wraps up Day 9 of building our preschool monitoring system, one module of a broader multimodal SaaS platform for preschools, the day this week's experiments finally met the production pipeline.
 
 This week's experiments, the 450-frame calibration, the standalone geometry engine, and contour-infill edge validation, went into the production pipeline today. I benchmarked it against last week's baseline on the same two test videos.
 
