@@ -166,7 +166,7 @@ def run_cv_pipeline(task_id: str, input_path: str, output_path: str, model_weigh
                     classes=[0],
                     conf=0.08,
                     iou=0.45,
-                    imgsz=960 if width < 960 else 1080,
+                    imgsz=960 if width < 960 else 1088,
                     tracker=bytetrack_cfg,
                     persist=True,
                     device=device,
