@@ -1,6 +1,7 @@
 import os
 import json
 import time
+import resource
 import subprocess
 from typing import Dict, Any
 import cv2
@@ -23,8 +24,41 @@ from static_geometry_engine import GeometryConfig, StaticGeometryCalibrator, Edg
 tasks: Dict[str, Dict[str, Any]] = {}
 
 
+def _get_total_ram_mb() -> float:
+    try:
+        with open("/proc/meminfo") as f:
+            for line in f:
+                if line.startswith("MemTotal:"):
+                    return round(int(line.split()[1]) / 1024.0, 1)
+    except Exception:
+        pass
+    return 0.0
+
+
+def _get_rss_mb() -> float:
+    try:
+        with open("/proc/self/status") as f:
+            for line in f:
+                if line.startswith("VmRSS:"):
+                    return round(int(line.split()[1]) / 1024.0, 1)
+    except Exception:
+        pass
+    return round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0, 1)
+
+
 def run_cv_pipeline(task_id: str, input_path: str, output_path: str, model_weights: str = "yolov8s-pose.pt", custom_model: Any = None, dynamic_mode: bool = True):
     """Run the full Pose/Detection + ByteTrack + Motion-Guided Back-Row Enhancement pipeline."""
+    total_ram_mb = _get_total_ram_mb()
+    ram_start_mb = _get_rss_mb()
+    ram_spikes: List[Dict[str, Any]] = []
+
+    def _log_ram(stage: str, package: str, prev_mb: float) -> float:
+        cur_mb = _get_rss_mb()
+        delta = round(cur_mb - prev_mb, 1)
+        if delta > 200.0:
+            ram_spikes.append({"stage": stage, "package": package, "rss_mb": cur_mb, "delta_mb": delta})
+        return cur_mb
+
     bytetrack_cfg = ensure_bytetrack_config()
     device = 0 if torch.cuda.is_available() else "cpu"
     if custom_model is not None:
@@ -33,6 +67,7 @@ def run_cv_pipeline(task_id: str, input_path: str, output_path: str, model_weigh
         model = RTDETR(model_weights)
     else:
         model = YOLO(model_weights)
+    ram_after_model = _log_ram("model_load", "ultralytics/torch", ram_start_mb)
 
     cap = cv2.VideoCapture(input_path)
     ret_test, first_frame = cap.read() if cap.isOpened() else (False, None)
@@ -82,6 +117,8 @@ def run_cv_pipeline(task_id: str, input_path: str, output_path: str, model_weigh
     edge_validator = EdgeBumpValidator() if dynamic_mode else None
     if static_geom is not None:
         static_geom.calibrate(input_path)
+    ram_after_calib = _log_ram("static_geometry_calibration", "static_geometry_engine/numpy", ram_after_model)
+    ram_peak_mb = ram_after_calib
     motion_active_frames = 0
     static_ignored_pcts = []
 
@@ -201,6 +238,8 @@ def run_cv_pipeline(task_id: str, input_path: str, output_path: str, model_weigh
             t_io_sum += (_t3 - _t2)
 
             frame_idx += 1
+            if frame_idx % 50 == 0:
+                ram_peak_mb = max(ram_peak_mb, _get_rss_mb())
             elapsed = time.time() - start_time
             tasks[task_id]["current_frame"] = frame_idx
             tasks[task_id]["fps"] = round(frame_idx / elapsed, 1) if elapsed > 0 else 0.0
@@ -268,6 +307,15 @@ def run_cv_pipeline(task_id: str, input_path: str, output_path: str, model_weigh
             "actual_fps": round(frame_idx / max(1e-6, t_core_sum + t_spatial_sum + t_io_sum), 2),
             "ideal_core_fps": round(frame_idx / max(1e-6, t_core_sum), 2),
             "visual_io_overhead_percent": round(100.0 * (t_spatial_sum + t_io_sum) / max(1e-6, t_core_sum + t_spatial_sum + t_io_sum), 1),
+        },
+        "ram_metrics": {
+            "device_total_ram_mb": total_ram_mb,
+            "start_rss_mb": ram_start_mb,
+            "after_model_load_mb": ram_after_model,
+            "after_static_calib_mb": ram_after_calib,
+            "peak_rss_mb": max(ram_peak_mb, _get_rss_mb()),
+            "peak_ram_percent": round(100.0 * max(ram_peak_mb, _get_rss_mb()) / max(1.0, total_ram_mb), 1),
+            "spike_events": ram_spikes,
         },
     }
     tasks[task_id]["telemetry_summary"] = telemetry_summary
