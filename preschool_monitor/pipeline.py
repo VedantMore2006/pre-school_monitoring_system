@@ -46,8 +46,40 @@ def _get_rss_mb() -> float:
     return round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0, 1)
 
 
-def run_cv_pipeline(task_id: str, input_path: str, output_path: str, model_weights: str = "yolov8s-pose.pt", custom_model: Any = None, dynamic_mode: bool = True):
-    """Run the full Pose/Detection + ByteTrack + Motion-Guided Back-Row Enhancement pipeline."""
+def run_cv_pipeline(
+    task_id: str,
+    input_path: str,
+    output_path: str,
+    model_weights: str = "yolov8s-pose.pt",
+    custom_model: Any = None,
+    dynamic_mode: bool = True,
+    mode: str = "balanced",
+    save_annotated: bool | None = None,
+    save_birdseye: bool | None = None,
+    save_roi: bool | None = None,
+    save_dynamic: bool | None = None,
+    save_static_vs_dynamic: bool | None = None,
+):
+    """Run the Pose/Detection + ByteTrack + Static-First Geometry pipeline.
+
+    Modes:
+      - 'super_fast': JSON + PDF only (no video writers).
+      - 'balanced' (default): JSON + PDF + _annotated.mp4 only.
+      - 'debug': All videos (_annotated, _birdseye, _roi, _dynamic, _static_vs_dynamic).
+    """
+    m = mode.lower()
+    if m == "super_fast":
+        defaults = (False, False, False, False, False)
+    elif m == "debug":
+        defaults = (True, True, True, True, True)
+    else:
+        defaults = (True, False, False, False, False)
+
+    do_ann = defaults[0] if save_annotated is None else save_annotated
+    do_bird = defaults[1] if save_birdseye is None else save_birdseye
+    do_roi = defaults[2] if save_roi is None else save_roi
+    do_dyn = defaults[3] if save_dynamic is None else save_dynamic
+    do_svd = defaults[4] if save_static_vs_dynamic is None else save_static_vs_dynamic
     total_ram_mb = _get_total_ram_mb()
     ram_start_mb = _get_rss_mb()
     ram_spikes: List[Dict[str, Any]] = []
@@ -102,10 +134,12 @@ def run_cv_pipeline(task_id: str, input_path: str, output_path: str, model_weigh
     temp_bird_output = os.path.join(OUTPUT_DIR, f"temp_bird_{task_id}.avi")
     temp_roi_output = os.path.join(OUTPUT_DIR, f"temp_roi_{task_id}.avi")
     temp_dyn_output = os.path.join(OUTPUT_DIR, f"temp_dyn_{task_id}.avi")
-    writer = cv2.VideoWriter(temp_raw_output, cv2.VideoWriter_fourcc(*"MJPG"), fps, (width, height))
-    bird_writer = cv2.VideoWriter(temp_bird_output, cv2.VideoWriter_fourcc(*"MJPG"), fps, (720, 720))
-    roi_writer = cv2.VideoWriter(temp_roi_output, cv2.VideoWriter_fourcc(*"MJPG"), fps, (width, height))
-    dyn_writer = cv2.VideoWriter(temp_dyn_output, cv2.VideoWriter_fourcc(*"MJPG"), fps, (width, height)) if dynamic_mode else None
+    temp_svd_output = os.path.join(OUTPUT_DIR, f"temp_svd_{task_id}.avi")
+    writer = cv2.VideoWriter(temp_raw_output, cv2.VideoWriter_fourcc(*"MJPG"), fps, (width, height)) if do_ann else None
+    bird_writer = cv2.VideoWriter(temp_bird_output, cv2.VideoWriter_fourcc(*"MJPG"), fps, (720, 720)) if do_bird else None
+    roi_writer = cv2.VideoWriter(temp_roi_output, cv2.VideoWriter_fourcc(*"MJPG"), fps, (width, height)) if do_roi else None
+    dyn_writer = cv2.VideoWriter(temp_dyn_output, cv2.VideoWriter_fourcc(*"MJPG"), fps, (width, height)) if (dynamic_mode and do_dyn) else None
+    svd_writer = cv2.VideoWriter(temp_svd_output, cv2.VideoWriter_fourcc(*"MJPG"), fps, (width * 2, height)) if (dynamic_mode and do_svd) else None
 
     classifier = PerspectiveRoleClassifier()
     anchor_mgr = SeatedDeskAnchorManager(persistence_frames=75, min_confirm_frames=12)
@@ -116,7 +150,7 @@ def run_cv_pipeline(task_id: str, input_path: str, output_path: str, model_weigh
     static_geom = StaticGeometryCalibrator(GeometryConfig(calib_frames=450, dynamic_diff_thresh=0.45)) if dynamic_mode else None
     edge_validator = EdgeBumpValidator() if dynamic_mode else None
     if static_geom is not None:
-        static_geom.calibrate(input_path)
+        static_geom.calibrate(input_path, rotate_code=rotate_code)
     ram_after_calib = _log_ram("static_geometry_calibration", "static_geometry_engine/numpy", ram_after_model)
     ram_peak_mb = ram_after_calib
     motion_active_frames = 0
@@ -223,17 +257,27 @@ def run_cv_pipeline(task_id: str, input_path: str, output_path: str, model_weigh
             _t1 = time.perf_counter()
             t_core_sum += (_t1 - _t0)
 
-            bird_img = homography.render_birdseye(frame, final_boxes, final_tids, final_roles, out_size=720)
-            roi_img = homography.render_roi_mask(frame, roi_mode)
+            bird_img = homography.render_birdseye(frame, final_boxes, final_tids, final_roles, out_size=720) if bird_writer is not None else None
+            roi_img = homography.render_roi_mask(frame, roi_mode) if roi_writer is not None else None
             _t2 = time.perf_counter()
             t_spatial_sum += (_t2 - _t1)
 
-            annotated_frame = draw_annotations(frame, final_boxes, final_tids, final_roles, {"kids": kids_c, "adults": adults_c, "sit": sit_c, "stand": stand_c, "roi_mode": roi_mode}, behaviours=frame_behaviours, trails=active_trails)
-            writer.write(annotated_frame)
-            bird_writer.write(bird_img)
-            roi_writer.write(roi_img)
+            if writer is not None:
+                annotated_frame = draw_annotations(frame, final_boxes, final_tids, final_roles, {"kids": kids_c, "adults": adults_c, "sit": sit_c, "stand": stand_c, "roi_mode": roi_mode}, behaviours=frame_behaviours, trails=active_trails)
+                writer.write(annotated_frame)
+            if bird_writer is not None and bird_img is not None:
+                bird_writer.write(bird_img)
+            if roi_writer is not None and roi_img is not None:
+                roi_writer.write(roi_img)
             if dyn_writer is not None and static_env is not None:
                 dyn_writer.write(static_env.render_blank_canvas(width, height, final_boxes, final_tids, final_roles))
+            if svd_writer is not None and static_geom is not None and static_geom.static_mask is not None:
+                static_vis = cv2.cvtColor(static_geom.static_mask, cv2.COLOR_GRAY2BGR)
+                dyn_vis = cv2.bitwise_and(frame, frame, mask=filled_mask) if filled_mask is not None else frame.copy()
+                for b, r in zip(final_boxes, final_roles):
+                    x1, y1, x2, y2 = [int(v) for v in b]
+                    cv2.rectangle(dyn_vis, (x1, y1), (x2, y2), (0, 200, 255) if r == "Adult" else (0, 230, 118), 2)
+                svd_writer.write(np.hstack([static_vis, dyn_vis]))
             _t3 = time.perf_counter()
             t_io_sum += (_t3 - _t2)
 
@@ -249,24 +293,33 @@ def run_cv_pipeline(task_id: str, input_path: str, output_path: str, model_weigh
         wall_sec = max(0.01, time.time() - start_time)
         cpu_sec = max(0.0, time.process_time() - start_cpu)
         cap.release()
-        writer.release()
-        bird_writer.release()
-        roi_writer.release()
+        if writer is not None:
+            writer.release()
+        if bird_writer is not None:
+            bird_writer.release()
+        if roi_writer is not None:
+            roi_writer.release()
         if dyn_writer is not None:
             dyn_writer.release()
+        if svd_writer is not None:
+            svd_writer.release()
 
     base_out = os.path.splitext(output_path)[0]
     if base_out.endswith("_annotated"):
         base_prefix = base_out[:-len("_annotated")]
     else:
         base_prefix = base_out
-    encode_pairs = [
-        (temp_raw_output, output_path),
-        (temp_bird_output, f"{base_prefix}_birdseye.mp4"),
-        (temp_roi_output, f"{base_prefix}_roi.mp4"),
-    ]
-    if dynamic_mode and os.path.exists(temp_dyn_output):
+    encode_pairs = []
+    if do_ann and os.path.exists(temp_raw_output):
+        encode_pairs.append((temp_raw_output, output_path))
+    if do_bird and os.path.exists(temp_bird_output):
+        encode_pairs.append((temp_bird_output, f"{base_prefix}_birdseye.mp4"))
+    if do_roi and os.path.exists(temp_roi_output):
+        encode_pairs.append((temp_roi_output, f"{base_prefix}_roi.mp4"))
+    if dynamic_mode and do_dyn and os.path.exists(temp_dyn_output):
         encode_pairs.append((temp_dyn_output, f"{base_prefix}_dynamic.mp4"))
+    if dynamic_mode and do_svd and os.path.exists(temp_svd_output):
+        encode_pairs.append((temp_svd_output, f"{base_prefix}_static_vs_dynamic.mp4"))
     for tmp_p, dst_p in encode_pairs:
         subprocess.run(
             ["ffmpeg", "-y", "-i", tmp_p, "-c:v", "libx264", "-preset", "fast", "-crf", "22", "-pix_fmt", "yuv420p", "-movflags", "+faststart", dst_p],

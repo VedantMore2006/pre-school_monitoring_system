@@ -34,7 +34,7 @@ class StaticGeometryCalibrator:
         mean_val = float(np.mean(mag)) + 1e-5
         return np.clip(mag / mean_val, 0.0, self.cfg.grad_clip_max)
 
-    def calibrate(self, video_path: str) -> int:
+    def calibrate(self, video_path: str, rotate_code: int | None = None) -> int:
         cap = cv2.VideoCapture(video_path)
         if not cap.isOpened():
             raise RuntimeError(f"Cannot open {video_path}")
@@ -49,6 +49,8 @@ class StaticGeometryCalibrator:
             if not ret:
                 break
             if idx % step == 0:
+                if rotate_code is not None:
+                    frame = cv2.rotate(frame, rotate_code)
                 grads.append(self.normalized_grad(cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)))
             idx += 1
         cap.release()
