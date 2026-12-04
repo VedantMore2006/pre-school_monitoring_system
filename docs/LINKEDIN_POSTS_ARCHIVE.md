@@ -303,8 +303,6 @@ What if the number everyone just assumes in a vision pipeline turns out to be wr
 
 From Guessed Constants to Measured Constants
 
-This is Day 9 of building out our preschool monitoring system, one module of a broader multimodal SaaS platform for preschools, and it starts with a number most pipelines never question.
-
 Most computer vision pipelines pick a calibration window - "500 frames," "a few seconds," whatever feels safe - and move on without ever checking if that number is actually earning its compute.
 
 But a calibration window is a cost paid on every single video, every single time.
@@ -319,6 +317,8 @@ Sweep Results
 
 The Elbow Point
 Past 450 frames, every clip's gain drops below 1%, while calibration time jumps roughly 6.7x (4.06s -> 27.41s) for almost nothing in return. 450 frames is now a documented, data-backed constant - not a guess.
+
+Attached below is the calibration sweep chart, plotting static-detection accuracy against frame count for each clip, with the 450-frame elbow point marked.
 
 Current Limitations
 - Stacking 450 float32 frames in memory spikes RAM (roughly 1.6-3.7 GB per clip) and adds 25-77s of startup time before a single detection runs.
@@ -336,8 +336,6 @@ What started as one constant I didn't want to leave unquestioned turned into the
 What if the fastest way to speed up a vision pipeline is deciding what the model should never have to look at?
 
 From Full-Frame Inference to Static-First Geometry
-
-This classroom monitoring module is one piece of a broader multimodal SaaS platform for preschools, and Day 9 was spent making sure the pipeline stops wasting compute on walls and empty desks.
 
 Most CCTV-based detection pipelines run full-frame inference on every single frame. But in most fixed-camera CCTV scenarios, roughly 60-80% of the environment never changes shot after shot, whatever the setting. For our classroom specifically, that number was 60-88%: the walls, the ceiling, the empty desks, staying exactly the same frame after frame.
 
@@ -370,8 +368,6 @@ I built this as its own independent module on purpose. Any fixed-camera CCTV set
 What if a child moving in a video could still get flagged as part of the static background?
 
 When Edges Move but the Middle Doesn't
-
-Part of the same Day 9 push on our preschool monitoring system, this bug showed up right after the static-first geometry engine went in.
 
 A child shifts slightly in his seat. The system draws his shoulders and head correctly, then leaves a black hole where his chest should be.
 
@@ -411,9 +407,9 @@ Benchmark Results
 - test_video1.mp4: CPU time 282.45s -> 100.11s (-64.6%), speed 3.3 -> 6.0 FPS, median students detected 26 -> 32, false "adult" alerts 15.8% -> 0.0%.
 - test_video6.mkv: CPU time 411.72s -> 207.28s (-49.7%), speed 3.2 -> 5.5 FPS, median students detected 23 -> 28, 74.9% of the static room correctly ignored.
 
-In plain terms: less than half the computational work, while finding more real students and fewer false alarms than before.
+In plain terms: less than half the computational work, while finding more real students and fewer false alarms than before. Attached is the Day 7 vs Day 9 side-by-side comparison on both test videos, along with the benchmark table.
 
-But a result that looks too clean is a reason to look harder, not relax. So before calling this done, I ran a background visual audit across both videos, frame by frame.
+But a result that looks too clean is a reason to look harder, not relax. So before calling this done, I ran a background visual audit across both videos, frame by frame - also attached, with the real false positives circled.
 
 Honest Audit Findings
 - A backpack under a desk and a wall mural of a cartoon kid were both still flagged as real students.
