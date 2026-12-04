@@ -18,6 +18,7 @@ from .behaviour import PeerConsensusBehaviourTracker
 from .pdf_report import generate_behaviour_pdf
 from .homography import ClassroomHomography
 from .static_dynamic import StaticEnvironmentModel
+from static_geometry_engine import GeometryConfig, StaticGeometryCalibrator, EdgeBumpValidator
 
 tasks: Dict[str, Dict[str, Any]] = {}
 
@@ -77,7 +78,12 @@ def run_cv_pipeline(task_id: str, input_path: str, output_path: str, model_weigh
     beh_tracker = PeerConsensusBehaviourTracker(fps=fps, crop_dir=os.path.join(OUTPUT_DIR, f"crops_{task_id}"))
     homography = ClassroomHomography()
     static_env = StaticEnvironmentModel() if dynamic_mode else None
+    static_geom = StaticGeometryCalibrator(GeometryConfig(calib_frames=450, dynamic_diff_thresh=0.45)) if dynamic_mode else None
+    edge_validator = EdgeBumpValidator() if dynamic_mode else None
+    if static_geom is not None:
+        static_geom.calibrate(input_path)
     motion_active_frames = 0
+    static_ignored_pcts = []
 
     frame_kid_counts = []
     frame_adult_counts = []
@@ -106,16 +112,20 @@ def run_cv_pipeline(task_id: str, input_path: str, output_path: str, model_weigh
 
             _t0 = time.perf_counter()
             run_detector = True
-            if dynamic_mode and static_env is not None:
-                motion_rois = static_env.extract_motion_rois(frame_infer)
-                if len(motion_rois) > 0:
+            infer_src = frame_infer
+            if dynamic_mode and static_geom is not None and edge_validator is not None:
+                dyn_mask = static_geom.extract_dynamic_mask(frame)
+                filled_mask = edge_validator.build_filled_dynamic_mask(frame, dyn_mask)
+                static_ignored_pcts.append(100.0 * (1.0 - float(np.count_nonzero(filled_mask)) / float(filled_mask.size)))
+                if np.count_nonzero(filled_mask) > 0:
                     motion_active_frames += 1
+                    infer_src = cv2.bitwise_and(frame_infer, frame_infer, mask=filled_mask)
                 elif frame_idx % 30 != 0:
                     run_detector = False
 
             results = (
                 model.track(
-                    source=frame_infer,
+                    source=infer_src,
                     classes=[0],
                     conf=0.08,
                     iou=0.45,
@@ -246,6 +256,7 @@ def run_cv_pipeline(task_id: str, input_path: str, output_path: str, model_weigh
         "cpu_metrics": {
             "model_weights": model_weights,
             "dynamic_mode": dynamic_mode,
+            "avg_static_ignored_percent": round(float(np.mean(static_ignored_pcts)), 1) if static_ignored_pcts else 0.0,
             "motion_active_frames_percent": round(100.0 * motion_active_frames / max(1, frame_idx), 1) if dynamic_mode else 100.0,
             "cpu_time_sec": round(cpu_sec, 2),
             "wall_time_sec": round(wall_sec, 2),
