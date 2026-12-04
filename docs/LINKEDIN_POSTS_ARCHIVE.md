@@ -288,3 +288,28 @@ Benchmark table & Static vs. Dynamic projection images attached 👇
 
 #ComputerVision #ObjectTracking #BehaviourTracking #PreschoolTracking #EdTech #ArtificialIntelligence #SaaS #BuildInPublic #VitalnVectors
 ```
+
+---
+
+## Day 9
+
+```text
+Imagine a security guard watching a classroom CCTV feed who re-checks every empty desk, wall, and chair 30 times a second — even though they never move.
+
+Static-First Geometry, Contour Infill & 64.6% Less CPU — Day 9
+
+Today I wired our Static-First Geometry Engine into the main pipeline, added Contour Infill (so motionless/uniform-colored torsos don't turn into hollow holes), and introduced a balanced execution mode that drops redundant video encoding.
+
+The Day 7 → Day 9 Results:
+- Clip 1: Cut total CPU time by 64.6% (282.45s → 100.11s), nearly doubled speed (3.3 → 6.0 FPS), boosted median student detection (26 → 32, max 41), and dropped false adult alerts from 15.8% → 0.0%.
+- Clip 2: Cut total CPU time in half (-49.7%, 411.72s → 207.28s), boosted speed (3.2 → 5.5 FPS), and raised median student detection (23 → 28, max 38) while ignoring 74.9% of the static room.
+- Visual/IO overhead dropped from ~35% down to ~12.8%.
+
+Honest Limitation:
+On Clip 2, teacher presence dipped (71.4% → 49.2%) when the teacher stood completely still against the wall.
+
+Next Step (Day 10)
+Keep stationary teachers anchored and optimize RAM usage during the 450-frame calibration step.
+
+#ComputerVision #ObjectTracking #BehaviourTracking #PreschoolTracking #EdTech #ArtificialIntelligence #SaaS #BuildInPublic #VitalnVectors
+```
