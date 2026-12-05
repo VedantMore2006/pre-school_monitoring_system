@@ -59,6 +59,7 @@ def run_cv_pipeline(
     save_roi: bool | None = None,
     save_dynamic: bool | None = None,
     save_static_vs_dynamic: bool | None = None,
+    frame_skip: int = 1,
 ):
     """Run the Pose/Detection + ByteTrack + Static-First Geometry pipeline.
 
@@ -97,6 +98,9 @@ def run_cv_pipeline(
         model = custom_model
     elif str(model_weights).lower().startswith("rtdetr"):
         model = RTDETR(model_weights)
+    elif device == "cpu" and model_weights == "yolov8s-pose.pt" and os.path.exists("yolov8s-pose_openvino_model"):
+        model = YOLO("yolov8s-pose_openvino_model", task="pose")
+        model_weights = "yolov8s-pose_openvino_model"
     else:
         model = YOLO(model_weights)
     ram_after_model = _log_ram("model_load", "ultralytics/torch", ram_start_mb)
@@ -149,8 +153,9 @@ def run_cv_pipeline(
     static_env = StaticEnvironmentModel() if dynamic_mode else None
     static_geom = StaticGeometryCalibrator(GeometryConfig(calib_frames=450, dynamic_diff_thresh=0.45)) if dynamic_mode else None
     edge_validator = EdgeBumpValidator() if dynamic_mode else None
+    static_cache_hit = False
     if static_geom is not None:
-        static_geom.calibrate(input_path, rotate_code=rotate_code)
+        _, static_cache_hit = static_geom.load_or_calibrate(input_path, rotate_code=rotate_code)
     ram_after_calib = _log_ram("static_geometry_calibration", "static_geometry_engine/numpy", ram_after_model)
     ram_peak_mb = ram_after_calib
     motion_active_frames = 0
@@ -166,6 +171,7 @@ def run_cv_pipeline(
     t_spatial_sum = 0.0
     t_io_sum = 0.0
     frame_idx = 0
+    last_boxes, last_tids, last_roles, last_behaviours = [], [], [], {}
 
     try:
         while cap.isOpened():
@@ -182,68 +188,74 @@ def run_cv_pipeline(
             frame_infer = apply_clahe_if_dark(frame)
 
             _t0 = time.perf_counter()
-            run_detector = True
-            infer_src = frame_infer
-            if dynamic_mode and static_geom is not None and edge_validator is not None:
-                dyn_mask = static_geom.extract_dynamic_mask(frame)
-                filled_mask = edge_validator.build_filled_dynamic_mask(frame, dyn_mask)
-                static_ignored_pcts.append(100.0 * (1.0 - float(np.count_nonzero(filled_mask)) / float(filled_mask.size)))
-                if np.count_nonzero(filled_mask) > 0:
-                    motion_active_frames += 1
-                    infer_src = cv2.bitwise_and(frame_infer, frame_infer, mask=filled_mask)
-                elif frame_idx % 30 != 0:
-                    run_detector = False
+            if frame_skip > 1 and (frame_idx % frame_skip != 0) and last_boxes:
+                final_boxes, final_tids, final_roles, frame_behaviours = last_boxes, last_tids, last_roles, last_behaviours
+                filled_mask = None
+            else:
+                run_detector = True
+                infer_src = frame_infer
+                filled_mask = None
+                if dynamic_mode and static_geom is not None and edge_validator is not None:
+                    dyn_mask = static_geom.extract_dynamic_mask(frame)
+                    filled_mask = edge_validator.build_filled_dynamic_mask(frame, dyn_mask)
+                    static_ignored_pcts.append(100.0 * (1.0 - float(np.count_nonzero(filled_mask)) / float(filled_mask.size)))
+                    if np.count_nonzero(filled_mask) > 0:
+                        motion_active_frames += 1
+                        infer_src = cv2.bitwise_and(frame_infer, frame_infer, mask=filled_mask)
+                    elif frame_idx % 30 != 0:
+                        run_detector = False
 
-            results = (
-                model.track(
-                    source=infer_src,
-                    classes=[0],
-                    conf=0.08,
-                    iou=0.45,
-                    imgsz=960 if width < 960 else 1088,
-                    tracker=bytetrack_cfg,
-                    persist=True,
-                    device=device,
-                    verbose=False,
+                results = (
+                    model.track(
+                        source=infer_src,
+                        classes=[0],
+                        conf=0.14,
+                        iou=0.45,
+                        imgsz=960 if width < 960 else 1088,
+                        tracker=bytetrack_cfg,
+                        persist=True,
+                        device=device,
+                        verbose=False,
+                    )
+                    if run_detector
+                    else [type("EmptyRes", (), {"boxes": None, "keypoints": None})()]
                 )
-                if run_detector
-                else [type("EmptyRes", (), {"boxes": None, "keypoints": None})()]
-            )
 
-            detected_boxes, detected_tids, detected_roles, raw_track_tuples = [], [], [], []
-            frame_behaviours = {}
-            if results[0].boxes is not None and results[0].boxes.id is not None:
-                boxes = results[0].boxes.xyxy.cpu().numpy()
-                tids = results[0].boxes.id.cpu().numpy().astype(int)
-                kpts = results[0].keypoints.data.cpu().numpy() if results[0].keypoints is not None else [None] * len(boxes)
+                detected_boxes, detected_tids, detected_roles, raw_track_tuples = [], [], [], []
+                frame_behaviours = {}
+                if results[0].boxes is not None and results[0].boxes.id is not None:
+                    boxes = results[0].boxes.xyxy.cpu().numpy()
+                    tids = results[0].boxes.id.cpu().numpy().astype(int)
+                    kpts = results[0].keypoints.data.cpu().numpy() if results[0].keypoints is not None else [None] * len(boxes)
 
-                for bbox, tid, kp in zip(boxes, tids, kpts):
-                    if is_wall_drawing_or_chart(bbox, width, height) or not homography.is_on_floorplan(bbox.tolist(), width, height):
-                        continue
-                    role = classifier.classify(int(tid), bbox, kp, height, width, all_boxes=boxes)
-                    if role == "Kid":
-                        frame_behaviours[int(tid)] = beh_tracker.update_student(int(tid), bbox.tolist(), kp, height, frame_idx, frame=frame)
-                    detected_boxes.append(bbox)
-                    detected_tids.append(int(tid))
-                    detected_roles.append(role)
-                    raw_track_tuples.append((int(tid), bbox, role))
+                    for bbox, tid, kp in zip(boxes, tids, kpts):
+                        if is_wall_drawing_or_chart(bbox, width, height) or not homography.is_on_floorplan(bbox.tolist(), width, height):
+                            continue
+                        role = classifier.classify(int(tid), bbox, kp, height, width, all_boxes=boxes)
+                        if role == "Kid":
+                            frame_behaviours[int(tid)] = beh_tracker.update_student(int(tid), bbox.tolist(), kp, height, frame_idx, frame=frame)
+                        detected_boxes.append(bbox)
+                        detected_tids.append(int(tid))
+                        detected_roles.append(role)
+                        raw_track_tuples.append((int(tid), bbox, role))
 
-            beh_tracker.check_exits(frame_idx)
+                beh_tracker.check_exits(frame_idx)
 
-            if back_enhancer.has_back_row_motion(frame_infer) or (frame_idx % 15 == 0):
-                recovered_back = back_enhancer.enhance_and_detect(model, frame_infer, detected_boxes, device)
-                for r_idx, (rb, rkp) in enumerate(recovered_back):
-                    # Q2 Mentor Fix: Feed recovered boxes into raw_track_tuples for anchor confirmation (no 1-frame flicker)
-                    pseudo_tid = 9000 + r_idx
-                    role = classifier.classify(pseudo_tid, rb, rkp, height, width)
-                    raw_track_tuples.append((pseudo_tid, rb, role))
+                if back_enhancer.has_back_row_motion(frame_infer) or (frame_idx % 15 == 0):
+                    recovered_back = back_enhancer.enhance_and_detect(model, frame_infer, detected_boxes, device)
+                    for r_idx, (rb, rkp) in enumerate(recovered_back):
+                        # Q2 Mentor Fix: Feed recovered boxes into raw_track_tuples for anchor confirmation (no 1-frame flicker)
+                        pseudo_tid = 9000 + r_idx
+                        role = classifier.classify(pseudo_tid, rb, rkp, height, width)
+                        raw_track_tuples.append((pseudo_tid, rb, role))
 
-            for p_tid, p_box, p_role in anchor_mgr.update(raw_track_tuples, width, height):
-                detected_boxes.append(p_box)
-                detected_tids.append(p_tid)
-                detected_roles.append(p_role)
+                for p_tid, p_box, p_role in anchor_mgr.update(raw_track_tuples, width, height):
+                    detected_boxes.append(p_box)
+                    detected_tids.append(p_tid)
+                    detected_roles.append(p_role)
 
-            final_boxes, final_tids, final_roles = deduplicate_detections(detected_boxes, detected_tids, detected_roles, iou_thresh=0.40)
+                final_boxes, final_tids, final_roles = deduplicate_detections(detected_boxes, detected_tids, detected_roles, iou_thresh=0.30)
+                last_boxes, last_tids, last_roles, last_behaviours = final_boxes, final_tids, final_roles, frame_behaviours
 
             kids_c = sum(1 for r in final_roles if r == "Kid")
             adults_c = sum(1 for r in final_roles if r == "Adult")
@@ -376,7 +388,7 @@ def run_cv_pipeline(
     tasks[task_id]["status"] = "completed"
 
 
-def run_batch_drive_evaluation(input_dir: str, output_dir: str, only_videos: Any = None):
+def run_batch_drive_evaluation(input_dir: str, output_dir: str, only_videos: Any = None, mode: str = "balanced"):
     """Batch-process test clips in `input_dir` and save annotated MP4s + JSON + PDF reports to `output_dir`."""
     if not os.path.exists(input_dir):
         print(f"Input directory not found: {input_dir}")
@@ -398,8 +410,8 @@ def run_batch_drive_evaluation(input_dir: str, output_dir: str, only_videos: Any
         tid = f"batch_{base_name}"
         tasks[tid] = {"status": "queued", "progress": 0, "cancelled": False}
 
-        print(f"\n>>> Processing: {vf} ...")
-        run_cv_pipeline(tid, in_path, out_vid_path)
+        print(f"\n>>> Processing: {vf} (mode={mode}) ...")
+        run_cv_pipeline(tid, in_path, out_vid_path, mode=mode)
 
         if tasks[tid].get("status") == "completed":
             report = tasks[tid].get("telemetry_summary", {})

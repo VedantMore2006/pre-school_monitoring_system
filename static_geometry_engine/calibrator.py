@@ -1,6 +1,7 @@
 """Lighting-invariant Static-First Geometry Calibrator."""
 
 from dataclasses import dataclass
+import os
 from typing import Tuple
 import cv2
 import numpy as np
@@ -51,7 +52,7 @@ class StaticGeometryCalibrator:
             if idx % step == 0:
                 if rotate_code is not None:
                     frame = cv2.rotate(frame, rotate_code)
-                grads.append(self.normalized_grad(cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)))
+                grads.append(self.normalized_grad(cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)).astype(np.float16))
             idx += 1
         cap.release()
 
@@ -59,10 +60,51 @@ class StaticGeometryCalibrator:
             raise RuntimeError(f"No frames decoded from {video_path}")
 
         stack = np.stack(grads, axis=0)
-        self.static_grad_median = np.median(stack, axis=0)
-        static_grad_std = np.std(stack, axis=0)
+        self.static_grad_median = np.median(stack, axis=0).astype(np.float32)
+        static_grad_std = np.std(stack, axis=0).astype(np.float32)
         self.static_mask = (static_grad_std < self.cfg.static_std_thresh).astype(np.uint8) * 255
         return len(grads)
+
+    def load_or_calibrate(
+        self, video_path: str, cache_dir: str = "static_cache", rotate_code: int | None = None
+    ) -> Tuple[int, bool]:
+        """Load validated static geometry from cache if matching, else calibrate once and save."""
+        os.makedirs(cache_dir, exist_ok=True)
+        cap = cv2.VideoCapture(video_path)
+        ret, f0 = cap.read() if cap.isOpened() else (False, None)
+        cap.release()
+        if ret and f0 is not None:
+            if rotate_code is not None:
+                f0 = cv2.rotate(f0, rotate_code)
+            h, w = f0.shape[:2]
+        else:
+            h, w = 0, 0
+
+        base = os.path.splitext(os.path.basename(video_path))[0]
+        rot_tag = "none" if rotate_code is None else str(rotate_code)
+        cache_path = os.path.join(cache_dir, f"{base}_{w}x{h}_r{rot_tag}_f{self.cfg.calib_frames}.npz")
+
+        if os.path.exists(cache_path):
+            try:
+                data = np.load(cache_path)
+                med = data["static_grad_median"].astype(np.float32)
+                mask = data["static_mask"].astype(np.uint8)
+                if med.shape == (h, w) and mask.shape == (h, w):
+                    self.static_grad_median = med
+                    self.static_mask = mask
+                    return int(data["calib_frames"]), True
+            except Exception:
+                pass
+
+        n = self.calibrate(video_path, rotate_code=rotate_code)
+        if self.static_grad_median is not None and self.static_mask is not None:
+            np.savez_compressed(
+                cache_path,
+                static_grad_median=self.static_grad_median.astype(np.float16),
+                static_mask=self.static_mask,
+                calib_frames=np.array(n, dtype=np.int32),
+            )
+        return n, False
 
     def extract_dynamic_mask(self, frame: np.ndarray) -> np.ndarray:
         if self.static_grad_median is None:

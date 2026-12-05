@@ -44,7 +44,9 @@ def deduplicate_detections(boxes: List[Any], tids: List[int], roles: List[str], 
             area_i = (bi[2] - bi[0]) * (bi[3] - bi[1])
             area_j = (bj[2] - bj[0]) * (bj[3] - bj[1])
             union = area_i + area_j - inter
-            if (inter / max(1.0, union)) < iou_thresh:
+            iou = inter / max(1.0, union)
+            contain = inter / max(1.0, area_j)
+            if iou < iou_thresh and contain < 0.55:
                 remaining.append(j)
         order = remaining
 

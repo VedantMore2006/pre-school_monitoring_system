@@ -1,0 +1,9 @@
+ultralytics
+lapx
+opencv-python
+numpy
+torch
+fpdf2
+fastapi
+uvicorn[standard]
+python-multipart
