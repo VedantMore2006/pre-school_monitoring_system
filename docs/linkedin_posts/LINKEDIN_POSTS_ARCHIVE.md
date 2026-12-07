@@ -425,7 +425,7 @@ Real, unresolved issues, logged, documented, and already queued as Day 10's star
 ## Day 10
 
 ### Post 1 — Day 10: 92.7% Less CPU Time, Zero GPU
-**Visual**: `demos/linkedin_post_visuals/post_day10_cpu_benchmark_chart.jpg`
+**Visual**: `demos/linkedin_post_visuals/post_day10_cpu_benchmark_chart.jpg`, `demos/linkedin_post_visuals/post_day10_detection_recall_chart.jpg`
 **Produced via**: LinkedIn Post Optimization pilot tournament (see
 `linkedin-post-optimization/experiments/2026-12-07_day10-update/`) — winning
 arm H, an ensemble of a data-grounded brevity discipline and mechanism-level
@@ -448,7 +448,7 @@ Measured on two real test clips: PyTorch 0.81–0.94 FPS. OpenVINO INT8 (yolo11n
 
 The honest part: that speed cost recall. Detected kids dropped 27→22 on one clip; teacher detection held at 31.9% on the other, carried over from a Day 9 threshold change. Day 11 recovers that without giving the speed back.
 
-Attached: the CPU-time and FPS table, both clips, before and after.
+Attached: two charts, both clips — the CPU-time and FPS win, and the detection-recall trade-off that comes with it.
 
 #ComputerVision #ObjectTracking #BuildInPublic #VitalsNVectors
 ```
