@@ -98,6 +98,9 @@ def run_cv_pipeline(
         model = custom_model
     elif str(model_weights).lower().startswith("rtdetr"):
         model = RTDETR(model_weights)
+    elif device == "cpu" and model_weights == "yolov8s-pose.pt" and os.path.exists("yolov8s-pose_int8_openvino_model"):
+        model = YOLO("yolov8s-pose_int8_openvino_model", task="pose")
+        model_weights = "yolov8s-pose_int8_openvino_model"
     elif device == "cpu" and model_weights == "yolov8s-pose.pt" and os.path.exists("yolov8s-pose_openvino_model"):
         model = YOLO("yolov8s-pose_openvino_model", task="pose")
         model_weights = "yolov8s-pose_openvino_model"
@@ -211,7 +214,7 @@ def run_cv_pipeline(
                         classes=[0],
                         conf=0.14,
                         iou=0.45,
-                        imgsz=960 if width < 960 else 1088,
+                        imgsz=min(1088, max(320, ((max(width, height) + 31) // 32) * 32)),
                         tracker=bytetrack_cfg,
                         persist=True,
                         device=device,
@@ -241,7 +244,7 @@ def run_cv_pipeline(
 
                 beh_tracker.check_exits(frame_idx)
 
-                if back_enhancer.has_back_row_motion(frame_infer) or (frame_idx % 15 == 0):
+                if back_enhancer.has_back_row_motion(frame_infer) or (frame_idx % 45 == 0):
                     recovered_back = back_enhancer.enhance_and_detect(model, frame_infer, detected_boxes, device)
                     for r_idx, (rb, rkp) in enumerate(recovered_back):
                         # Q2 Mentor Fix: Feed recovered boxes into raw_track_tuples for anchor confirmation (no 1-frame flicker)
@@ -426,7 +429,8 @@ def run_batch_drive_evaluation(input_dir: str, output_dir: str, only_videos: Any
         else:
             print(f"<<< FAILED {vf}: {tasks[tid].get('error')}")
 
-    with ThreadPoolExecutor(max_workers=min(2, max(1, len(video_files)))) as pool:
+    workers = 1 if not torch.cuda.is_available() else min(2, max(1, len(video_files)))
+    with ThreadPoolExecutor(max_workers=workers) as pool:
         list(pool.map(_process_one, video_files))
 
     with open(os.path.join(output_dir, "batch_summary.json"), "w") as sf:
