@@ -9,6 +9,7 @@
 - [Day 7: Bird's-Eye Floorplan, Dynamic ROI & Supervision Safety Alerts](DAY7_FINAL_SUMMARY.md)
 - [Project Readiness Audit & Next-Phase Requirements](PROJECT_AUDIT_AND_ROADMAP.md)
 - [Research Reference Journal](RESEARCH_REFERENCE_JOURNAL.md)
-- [LinkedIn Posts Archive (Day 1 – Day 4)](LINKEDIN_POSTS_ARCHIVE.md)
+- [LinkedIn Posts Archive (Day 1 – Day 9)](linkedin_posts/LINKEDIN_POSTS_ARCHIVE.md)
+- [Day 9 — 4 Tailored LinkedIn Posts & Visuals](linkedin_posts/DAY9_4_LINKEDIN_POSTS.md)
 - [5-Video Failure Analysis Report](../test_video_outputs/FAILURE_ANALYSIS_REPORT.md)
 - [Ground Truth Baseline (28-Student Benchmark)](../GROUND_TRUTH_BASELINE.md)
