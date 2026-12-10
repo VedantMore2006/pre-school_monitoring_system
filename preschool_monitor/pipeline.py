@@ -18,7 +18,6 @@ from .visualizer import draw_annotations
 from .behaviour import PeerConsensusBehaviourTracker
 from .pdf_report import generate_behaviour_pdf
 from .homography import ClassroomHomography
-from .static_dynamic import StaticEnvironmentModel
 from static_geometry_engine import GeometryConfig, StaticGeometryCalibrator, EdgeBumpValidator
 
 tasks: Dict[str, Dict[str, Any]] = {}
@@ -151,9 +150,8 @@ def run_cv_pipeline(
     classifier = PerspectiveRoleClassifier()
     anchor_mgr = SeatedDeskAnchorManager(persistence_frames=75, min_confirm_frames=12)
     back_enhancer = MotionGuidedBackRowEnhancer(roi_y_ratio=0.48, upscale=2.0, motion_thresh=0.0015)
-    beh_tracker = PeerConsensusBehaviourTracker(fps=fps, crop_dir=os.path.join(OUTPUT_DIR, f"crops_{task_id}"))
+    beh_tracker = PeerConsensusBehaviourTracker(fps=fps, crop_dir=None if m == "super_fast" else os.path.join(OUTPUT_DIR, f"crops_{task_id}"))
     homography = ClassroomHomography()
-    static_env = StaticEnvironmentModel() if dynamic_mode else None
     static_geom = StaticGeometryCalibrator(GeometryConfig(calib_frames=450, dynamic_diff_thresh=0.45)) if dynamic_mode else None
     edge_validator = EdgeBumpValidator() if dynamic_mode else None
     static_cache_hit = False
@@ -338,8 +336,7 @@ def run_cv_pipeline(
                 if min_d > 220.0:
                     far_supervision_frames += 1
 
-            active_trails = {int(t): list(beh_tracker.trails[int(t)]) for t in final_tids if int(t) in beh_tracker.trails and frame_behaviours.get(int(t), "Seated") in ("Standing/Jumping", "Moving")}
-            roi_mode = "FULL_FLOOR" if (stand_c > 0 or len(active_trails) > 0) else "DESK_ROI"
+            roi_mode = "FULL_FLOOR" if stand_c > 0 else "DESK_ROI"
             _t1 = time.perf_counter()
             t_core_sum += (_t1 - _t0)
 
@@ -349,7 +346,7 @@ def run_cv_pipeline(
             t_spatial_sum += (_t2 - _t1)
 
             if writer is not None:
-                annotated_frame = draw_annotations(frame, final_boxes, final_tids, final_roles, {"kids": kids_c, "adults": adults_c, "sit": sit_c, "stand": stand_c, "roi_mode": roi_mode}, behaviours=frame_behaviours, trails=active_trails)
+                annotated_frame = draw_annotations(frame, final_boxes, final_tids, final_roles, {"kids": kids_c, "adults": adults_c, "sit": sit_c, "stand": stand_c, "roi_mode": roi_mode}, behaviours=frame_behaviours)
                 writer.write(annotated_frame)
             if bird_writer is not None and bird_img is not None:
                 bird_writer.write(bird_img)
