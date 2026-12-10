@@ -59,6 +59,7 @@ def run_cv_pipeline(
     save_dynamic: bool | None = None,
     save_static_vs_dynamic: bool | None = None,
     frame_skip: int = 1,
+    conf_thresh: float = 0.11,
 ):
     """Run the Pose/Detection + ByteTrack + Static-First Geometry pipeline.
 
@@ -97,6 +98,9 @@ def run_cv_pipeline(
         model = custom_model
     elif str(model_weights).lower().startswith("rtdetr"):
         model = RTDETR(model_weights)
+    elif device == "cpu" and model_weights in ("yolov8s-pose.pt", "yolov8n-pose.pt") and os.path.exists("yolov8n-pose_int8_openvino_model"):
+        model = YOLO("yolov8n-pose_int8_openvino_model", task="pose")
+        model_weights = "yolov8n-pose_int8_openvino_model"
     elif device == "cpu" and model_weights == "yolov8s-pose.pt" and os.path.exists("yolov8s-pose_int8_openvino_model"):
         model = YOLO("yolov8s-pose_int8_openvino_model", task="pose")
         model_weights = "yolov8s-pose_int8_openvino_model"
@@ -107,6 +111,7 @@ def run_cv_pipeline(
         model = YOLO(model_weights)
     ram_after_model = _log_ram("model_load", "ultralytics/torch", ram_start_mb)
 
+    decoded_path = input_path
     cap = cv2.VideoCapture(input_path)
     ret_test, first_frame = cap.read() if cap.isOpened() else (False, None)
     if not cap.isOpened() or not ret_test:
@@ -118,6 +123,7 @@ def run_cv_pipeline(
             ["ffmpeg", "-y", "-i", input_path, "-c:v", "libx264", "-preset", "fast", "-crf", "20", "-pix_fmt", "yuv420p", fixed_input],
             check=True,
         )
+        decoded_path = fixed_input
         cap = cv2.VideoCapture(fixed_input)
         ret_test, first_frame = cap.read() if cap.isOpened() else (False, None)
         if not cap.isOpened() or not ret_test:
@@ -156,7 +162,7 @@ def run_cv_pipeline(
     edge_validator = EdgeBumpValidator() if dynamic_mode else None
     static_cache_hit = False
     if static_geom is not None:
-        _, static_cache_hit = static_geom.load_or_calibrate(input_path, rotate_code=rotate_code)
+        _, static_cache_hit = static_geom.load_or_calibrate(decoded_path, rotate_code=rotate_code)
     ram_after_calib = _log_ram("static_geometry_calibration", "static_geometry_engine/numpy", ram_after_model)
     ram_peak_mb = ram_after_calib
     motion_active_frames = 0
@@ -220,7 +226,7 @@ def run_cv_pipeline(
                     model.track(
                         source=infer_src,
                         classes=[0],
-                        conf=0.11,
+                        conf=conf_thresh,
                         iou=0.45,
                         imgsz=min(1088, max(320, ((max(width, height) + 31) // 32) * 32)),
                         tracker=bytetrack_cfg,
