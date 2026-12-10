@@ -455,28 +455,23 @@ Attached: two charts, both clips — the CPU-time and FPS win, and the detection
 
 ## Day 11
 
-### Post 1 — Day 11: Locking in the CPU Pose Model, 2x Faster, One Honest Cost
-**Visual**: `demos/linkedin_post_visuals/post_day11_model_lockin_chart.jpg`
+### Post 1 — Day 11: Fix Accuracy First, Then Chase Speed
+**Visual**: `demos/linkedin_post_visuals/post_day11_accuracy_progress_chart.jpg`, `demos/linkedin_post_visuals/post_day11_model_lockin_chart.jpg`
 
 ```text
-Faster isn't always the whole win — sometimes it's "faster, with one cost we're not hiding."
+Yesterday's 92.7% CPU win had a cost. Today's rule: don't touch speed again until accuracy is back.
 
-Day 11 - today I ran a real three-way benchmark to pick the default pose model this pipeline runs on CPU: yolov8s-pose, yolov8n-pose, and yolo26n-pose, all exported to OpenVINO INT8, all calibrated on 300 real classroom frames pulled from our own camera feed instead of generic COCO images.
+Day 11 - this was two acts, in order, not one.
 
-Here is why the calibration set matters, not just the model choice: INT8 quantization maps every weight and activation's float32 range onto 256 fixed buckets, based on the value distribution of whatever images you calibrate it with. Calibrate on generic stock photos and those buckets get tuned for lighting, poses, and backgrounds nothing like a preschool classroom. Calibrate on 300 frames from the actual deployment camera, and the same INT8 math lands its precision where the real data actually lives.
+Act 1: Day 10's INT8 export sped things up but quietly cost detection quality — teacher presence on one clip had dropped to 31.9%, down from 71.4% on Day 7. Before touching performance again, I fixed the regression: tightened the confidence threshold to 0.11, added Multi-Zone polygon ROIs and Stand-gated roaming detection, anchored stationary teachers so a motionless adult stops losing its own detection, and filtered two concrete false-positive sources I found by scrubbing rendered frames by eye, not just trusting the JSON (a wall mural and a backpack under a desk were both being tagged as kids). Teacher presence recovered to 76.0% — higher than Day 7's GPU baseline ever reached — with 0.0% false adults held on the other clip.
 
-Benchmark Results (test_video1.mp4 / test_video6.mkv)
-- yolov8s-pose INT8 (baseline): 3.33 / 2.96 FPS, 30 / 22 median kids, 0.0% false adults.
-- yolov8n-pose INT8 (300-frame classroom calib): 6.27 / 5.63 FPS, 28 / 21 median kids, 9.2% false adults on one clip.
-- yolo26n-pose INT8 (300-frame classroom calib): 6.36 / 5.61 FPS, 23 / 18 median kids, 0.0% false adults.
+Act 2: only once that was clean did I ask whether CPU speed could be recovered without giving accuracy back. I benchmarked three OpenVINO INT8 models on the now-fixed pipeline: yolov8s-pose (the accurate one above), yolov8n-pose, and yolo26n-pose. Here is the mechanism, not just the numbers — INT8 quantization maps every weight and activation's float32 range onto 256 fixed buckets, sized by whatever images you calibrate it with. The nano models were first calibrated on 4 generic COCO photos and badly undercounted the back row; recalibrating on 300 real classroom frames from our own camera fixed that bucket-sizing mismatch and recovered most of the lost recall.
 
-Locked in yolov8n-pose INT8 as the CPU default — roughly 2x the FPS of the current baseline at almost the same detection count.
+Even after that fix, yolov8n-pose INT8 ran 2x faster (6.27 FPS vs. 3.33) but still carried a 9.2% false-adult rate on one clip that yolov8s-pose doesn't have — a known, unresolved gap, not a hidden one. Day 12's explicit goal is closing that exact gap (tighter classifier threshold, then knowledge distillation from the accurate model into the fast one) before yolov8n-pose becomes the default.
 
-The honest part: that speed came with a real cost the baseline didn't have — a 9.2% false-adult rate on one test clip, where the baseline and yolo26n-pose both hit 0.0%. This is a classifier-threshold problem, not a detector problem — the PerspectiveRoleClassifier's adult/kid cutoff needs tightening, which is already queued as the first item for Day 12, not something I'm choosing to speed past.
+Also shipped today: an Orange-Black dashboard theme, Exit/Re-Entry and Same-Desk Return tracking per student, and a cleanup that removed 145 dead lines (two unused classifiers, cosmetic trail overlays) from the core pipeline.
 
-Also shipped today: Exit/Re-Entry and Same-Desk Return tracking, so the system now distinguishes a kid leaving and coming back to the same desk from one who moves to a different desk entirely.
-
-Attached: the three-model benchmark chart — CPU speed and detection counts side by side, with the false-adult rate called out where it happened.
+Attached: two charts — the Day 7 to Day 11 accuracy recovery across both test clips, and the three-model CPU speed/accuracy benchmark that came after.
 
 #ComputerVision #ObjectTracking #BuildInPublic #VitalsNVectors
 ```
