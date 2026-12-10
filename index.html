@@ -88,6 +88,16 @@
             </div>
           </div>
 
+          <!-- Execution Mode Selector -->
+          <div class="input-group" style="margin-bottom: 12px;">
+            <label for="modeSelect" style="font-size: 0.85rem; color: #94a3b8; display: block; margin-bottom: 4px;">Execution Mode</label>
+            <select id="modeSelect" style="width: 100%; padding: 8px 10px; border-radius: 6px; background: #0f172a; color: #e2e8f0; border: 1px solid #334155;">
+              <option value="balanced" selected>Balanced (JSON + PDF + Annotated Video)</option>
+              <option value="super_fast">Super Fast (JSON + PDF Only)</option>
+              <option value="debug">Debug (All Views + Static-vs-Dynamic)</option>
+            </select>
+          </div>
+
           <!-- Action Buttons -->
           <div class="action-row">
             <button id="startProcessBtn" class="btn btn-primary" disabled>

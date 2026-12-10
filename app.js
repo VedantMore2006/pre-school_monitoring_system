@@ -260,6 +260,8 @@ function uploadVideoWithProgress(file) {
     const xhr = new XMLHttpRequest();
     const formData = new FormData();
     formData.append('file', file);
+    const modeEl = document.getElementById('modeSelect');
+    formData.append('mode', modeEl ? modeEl.value : 'balanced');
 
     xhr.open('POST', `${state.tunnelUrl}/api/v1/process`, true);
 

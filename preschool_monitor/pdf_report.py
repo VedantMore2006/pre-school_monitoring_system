@@ -48,6 +48,29 @@ def generate_behaviour_pdf(report: Dict[str, Any], pdf_path: str):
         pdf.cell(0, 7, f"  - {k}: {v}%", ln=True)
     pdf.ln(4)
 
+    # Spatial Safety, Scene Snapshot & System Telemetry (Day 11)
+    safety = report.get("safety_alerts", {})
+    scene = report.get("scene_snapshot", {})
+    ram = report.get("ram_metrics", {})
+    cpu = report.get("cpu_metrics", {})
+    if safety or scene or ram:
+        pdf.set_font("Helvetica", "B", 13)
+        pdf.set_text_color(15, 118, 110)
+        pdf.cell(0, 8, "Spatial Zones, Safety & System Telemetry", ln=True)
+        pdf.set_text_color(30, 30, 30)
+        pdf.set_font("Helvetica", "", 10)
+        if safety:
+            pdf.cell(0, 6, f"  Unattended: {safety.get('unattended_percent', 0)}% | Roaming (Stand): {safety.get('roaming_percent', 0)}% | Far Supervision: {safety.get('far_supervision_percent', 0)}% | Ratio: {safety.get('median_ratio', 'N/A')}", ln=True)
+        if scene:
+            posture = scene.get("posture_breakdown", {})
+            zones = scene.get("zone_occupancy_median", {})
+            z_str = ", ".join(f"{k}: {v}" for k, v in zones.items())
+            pdf.cell(0, 6, f"  Posture (Median): Sit {posture.get('median_sit', 0)} | Stand {posture.get('median_stand', 0)}", ln=True)
+            pdf.cell(0, 6, f"  Zone Occupancy (Median): {z_str}", ln=True)
+        if cpu or ram:
+            pdf.cell(0, 6, f"  CPU: {cpu.get('cpu_time_sec', 0)}s ({cpu.get('actual_fps', 0)} FPS, {cpu.get('avg_static_ignored_percent', 0)}% static ignored) | Peak RAM: {ram.get('peak_rss_mb', 0)} MB ({ram.get('peak_ram_percent', 0)}%)", ln=True)
+        pdf.ln(3)
+
     # Timestamped Events with Snapshot Crops
     events = beh.get("events", [])
     pdf.set_font("Helvetica", "B", 13)
