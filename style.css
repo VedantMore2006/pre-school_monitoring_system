@@ -3,23 +3,23 @@
    ========================================================================== */
 
 :root {
-  --bg-primary: #0a0d14;
-  --bg-secondary: #111622;
-  --bg-panel: #161c2b;
-  --bg-card: #1c2436;
-  --bg-hover: #222d42;
+  --bg-primary: #09090b;
+  --bg-secondary: #111114;
+  --bg-panel: #16161a;
+  --bg-card: #1c1c22;
+  --bg-hover: #27272f;
 
-  --border-subtle: #242e44;
-  --border-focus: #3b82f6;
+  --border-subtle: #2a2a32;
+  --border-focus: #f97316;
 
-  --text-main: #f1f5f9;
-  --text-muted: #94a3b8;
-  --text-dim: #64748b;
+  --text-main: #fafafa;
+  --text-muted: #a1a1aa;
+  --text-dim: #71717a;
 
-  --accent-kids: #10b981;     /* Emerald green for kids */
-  --accent-adults: #f59e0b;   /* Amber / orange for adults */
-  --accent-primary: #3b82f6;  /* Blue */
-  --accent-cyan: #06b6d4;     /* Cyan */
+  --accent-kids: #22c55e;     /* Green for kids */
+  --accent-adults: #f97316;   /* Vibrant orange for adults */
+  --accent-primary: #f97316;  /* Orange primary */
+  --accent-cyan: #fb923c;     /* Soft orange accent */
   --accent-danger: #ef4444;   /* Red */
 
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;

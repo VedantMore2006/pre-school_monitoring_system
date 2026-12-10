@@ -172,6 +172,10 @@ def run_cv_pipeline(
     zone_counts = {"teacher_front": [], "desk_row_1": [], "desk_row_2": [], "desk_row_3": [], "aisle_left": [], "aisle_right": []}
     sit_counts, stand_counts = [], []
     last_adult_state: Dict[int, Tuple[Any, int]] = {}
+    kid_home_zone: Dict[int, str] = {}
+    kid_last_seen: Dict[int, int] = {}
+    kid_exited_at: Dict[int, int] = {}
+    reentry_events: List[Dict[str, Any]] = []
     tasks[task_id].update({"total_frames": total_frames, "current_frame": 0, "progress": 0, "status": "processing"})
 
     start_time = time.time()
@@ -301,11 +305,29 @@ def run_cv_pipeline(
                     f_zones[zname] += 1
                 if fr == "Kid":
                     kid_pts.append((bx, by))
-                    is_standing = frame_behaviours.get(int(ft), "Seated") in ("Standing/Jumping", "Moving")
+                    kt = int(ft)
+                    if kt not in kid_home_zone and zname.startswith("desk_row"):
+                        kid_home_zone[kt] = zname
+                    if kt in kid_exited_at:
+                        ex_f = kid_exited_at.pop(kt)
+                        hz = kid_home_zone.get(kt, zname)
+                        reentry_events.append({
+                            "track_id": kt,
+                            "exited_sec": round(ex_f / max(1.0, fps), 1),
+                            "returned_sec": round(frame_idx / max(1.0, fps), 1),
+                            "home_zone": hz,
+                            "returned_zone": zname,
+                            "same_desk": hz == zname,
+                        })
+                    kid_last_seen[kt] = frame_idx
+                    is_standing = frame_behaviours.get(kt, "Seated") in ("Standing/Jumping", "Moving")
                     if is_standing and zname in ("aisle_left", "aisle_right"):
                         has_roaming = True
                 elif fr == "Adult":
                     adult_pts.append((bx, by))
+            for kt, last_f in list(kid_last_seen.items()):
+                if frame_idx - last_f == 25 and kt not in kid_exited_at:
+                    kid_exited_at[kt] = last_f
             for z, cnt in f_zones.items():
                 zone_counts[z].append(cnt)
             if has_roaming:
@@ -418,6 +440,13 @@ def run_cv_pipeline(
                 "median_stand": int(np.median(stand_counts)) if stand_counts else 0,
             },
             "zone_occupancy_median": {z: int(np.median(vals)) if vals else 0 for z, vals in zone_counts.items()},
+        },
+        "exit_reentry_summary": {
+            "went_out_count": len(kid_exited_at) + len(reentry_events),
+            "came_back_count": len(reentry_events),
+            "same_desk_returns": sum(1 for e in reentry_events if e["same_desk"]),
+            "returned_ids": sorted({e["track_id"] for e in reentry_events}),
+            "events": reentry_events[:25],
         },
         "cpu_metrics": {
             "model_weights": model_weights,

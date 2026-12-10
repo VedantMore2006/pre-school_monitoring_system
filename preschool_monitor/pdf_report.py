@@ -71,6 +71,23 @@ def generate_behaviour_pdf(report: Dict[str, Any], pdf_path: str):
             pdf.cell(0, 6, f"  CPU: {cpu.get('cpu_time_sec', 0)}s ({cpu.get('actual_fps', 0)} FPS, {cpu.get('avg_static_ignored_percent', 0)}% static ignored) | Peak RAM: {ram.get('peak_rss_mb', 0)} MB ({ram.get('peak_ram_percent', 0)}%)", ln=True)
         pdf.ln(3)
 
+    # Student Exit, Re-Entry & Same-Desk Business Rules
+    reentry = report.get("exit_reentry_summary", {})
+    if reentry:
+        pdf.set_font("Helvetica", "B", 13)
+        pdf.set_text_color(234, 88, 12)
+        pdf.cell(0, 8, "Student Exit, Re-Entry & Same-Desk Summary", ln=True)
+        pdf.set_text_color(30, 30, 30)
+        pdf.set_font("Helvetica", "", 10)
+        pdf.cell(0, 6, f"  Went Out: {reentry.get('went_out_count', 0)} | Came Back: {reentry.get('came_back_count', 0)} | Returned to Same Desk: {reentry.get('same_desk_returns', 0)}", ln=True)
+        r_ids = reentry.get("returned_ids", [])
+        if r_ids:
+            pdf.cell(0, 6, f"  Returned Student IDs: {', '.join(f'#{i}' for i in r_ids[:15])}", ln=True)
+        for ev in reentry.get("events", [])[:8]:
+            same_txt = "Same Desk" if ev.get("same_desk") else f"Moved ({ev.get('home_zone')} -> {ev.get('returned_zone')})"
+            pdf.cell(0, 6, f"    - Student #{ev['track_id']}: Out at {ev['exited_sec']}s -> Back at {ev['returned_sec']}s ({same_txt})", ln=True)
+        pdf.ln(3)
+
     # Timestamped Events with Snapshot Crops
     events = beh.get("events", [])
     pdf.set_font("Helvetica", "B", 13)
