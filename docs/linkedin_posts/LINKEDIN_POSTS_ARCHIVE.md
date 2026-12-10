@@ -437,7 +437,7 @@ Amendment 1).
 ```text
 92.7% less CPU time, same laptop, no GPU — here's the actual mechanism, not just the headline.
 
-Our classroom-monitoring pipeline had two real sources of waste: it re-ran a 450-frame camera calibration on every single pass (pure redundant work, zero accuracy benefit from redoing it), and it ran full PyTorch inference frame-by-frame on an Intel Core i5-10210U — a CPU PyTorch was never built to target.
+Day 10 - Our classroom-monitoring pipeline had two real sources of waste: it re-ran a 450-frame camera calibration on every single pass (pure redundant work, zero accuracy benefit from redoing it), and it ran full PyTorch inference frame-by-frame on an Intel Core i5-10210U — a CPU PyTorch was never built to target.
 
 Three fixes, each targeting a specific waste:
 — Cache the calibration once per camera (validated by resolution + rotation before reuse), so it runs once instead of every run.
@@ -449,6 +449,34 @@ Measured on two real test clips: PyTorch 0.81–0.94 FPS. OpenVINO INT8 (yolo11n
 The honest part: that speed cost recall. Detected kids dropped 27→22 on one clip; teacher detection held at 31.9% on the other, carried over from a Day 9 threshold change. Day 11 recovers that without giving the speed back.
 
 Attached: two charts, both clips — the CPU-time and FPS win, and the detection-recall trade-off that comes with it.
+
+#ComputerVision #ObjectTracking #BuildInPublic #VitalsNVectors
+```
+
+## Day 11
+
+### Post 1 — Day 11: Locking in the CPU Pose Model, 2x Faster, One Honest Cost
+**Visual**: `demos/linkedin_post_visuals/post_day11_model_lockin_chart.jpg`
+
+```text
+Faster isn't always the whole win — sometimes it's "faster, with one cost we're not hiding."
+
+Day 11 - today I ran a real three-way benchmark to pick the default pose model this pipeline runs on CPU: yolov8s-pose, yolov8n-pose, and yolo26n-pose, all exported to OpenVINO INT8, all calibrated on 300 real classroom frames pulled from our own camera feed instead of generic COCO images.
+
+Here is why the calibration set matters, not just the model choice: INT8 quantization maps every weight and activation's float32 range onto 256 fixed buckets, based on the value distribution of whatever images you calibrate it with. Calibrate on generic stock photos and those buckets get tuned for lighting, poses, and backgrounds nothing like a preschool classroom. Calibrate on 300 frames from the actual deployment camera, and the same INT8 math lands its precision where the real data actually lives.
+
+Benchmark Results (test_video1.mp4 / test_video6.mkv)
+- yolov8s-pose INT8 (baseline): 3.33 / 2.96 FPS, 30 / 22 median kids, 0.0% false adults.
+- yolov8n-pose INT8 (300-frame classroom calib): 6.27 / 5.63 FPS, 28 / 21 median kids, 9.2% false adults on one clip.
+- yolo26n-pose INT8 (300-frame classroom calib): 6.36 / 5.61 FPS, 23 / 18 median kids, 0.0% false adults.
+
+Locked in yolov8n-pose INT8 as the CPU default — roughly 2x the FPS of the current baseline at almost the same detection count.
+
+The honest part: that speed came with a real cost the baseline didn't have — a 9.2% false-adult rate on one test clip, where the baseline and yolo26n-pose both hit 0.0%. This is a classifier-threshold problem, not a detector problem — the PerspectiveRoleClassifier's adult/kid cutoff needs tightening, which is already queued as the first item for Day 12, not something I'm choosing to speed past.
+
+Also shipped today: Exit/Re-Entry and Same-Desk Return tracking, so the system now distinguishes a kid leaving and coming back to the same desk from one who moves to a different desk entirely.
+
+Attached: the three-model benchmark chart — CPU speed and detection counts side by side, with the false-adult rate called out where it happened.
 
 #ComputerVision #ObjectTracking #BuildInPublic #VitalsNVectors
 ```
