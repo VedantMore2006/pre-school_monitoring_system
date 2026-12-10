@@ -83,3 +83,29 @@ class ClassroomHomography:
         cv2.polylines(out, [pts], True, (0, 255, 180) if roi_mode == "FULL_FLOOR" else (255, 200, 0), 2)
         cv2.putText(out, f"CANNY-GUIDED ROI: {roi_mode} (Blank Walls = Dimmed)", (15, 32), cv2.FONT_HERSHEY_DUPLEX, 0.62, (255, 255, 255), 2, cv2.LINE_AA)
         return out
+
+    def project_footpoint(self, bbox, w: int, h: int, out_size: int = 720):
+        """Project bottom-center footpoint of bbox onto Bird's-Eye (bx, by) coordinates."""
+        self._ensure_matrix(w, h)
+        cx = 0.5 * (float(bbox[0]) + float(bbox[2]))
+        cy = float(bbox[3])
+        pts = np.array([[[cx, cy]]], dtype=np.float32)
+        proj = cv2.perspectiveTransform(pts, self._M)[0][0]
+        bx = float(np.clip(proj[0], 0.0, float(out_size - 1)))
+        by = float(np.clip(proj[1], 0.0, float(out_size - 1)))
+        return bx, by
+
+    @staticmethod
+    def classify_zone(bx: float, by: float, out_size: int = 720) -> str:
+        """Map Bird's-Eye (bx, by) to Multi-Zone Polygon ROI name."""
+        if bx < 0.18 * out_size:
+            return "aisle_left"
+        if bx > 0.82 * out_size:
+            return "aisle_right"
+        if by < 0.30 * out_size:
+            return "teacher_front"
+        if by < 0.52 * out_size:
+            return "desk_row_1"
+        if by < 0.74 * out_size:
+            return "desk_row_2"
+        return "desk_row_3"

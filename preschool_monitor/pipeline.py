@@ -166,6 +166,12 @@ def run_cv_pipeline(
 
     frame_kid_counts = []
     frame_adult_counts = []
+    roaming_frames = 0
+    far_supervision_frames = 0
+    teacher_kid_dists = []
+    zone_counts = {"teacher_front": [], "desk_row_1": [], "desk_row_2": [], "desk_row_3": [], "aisle_left": [], "aisle_right": []}
+    sit_counts, stand_counts = [], []
+    last_adult_state: Dict[int, Tuple[Any, int]] = {}
     tasks[task_id].update({"total_frames": total_frames, "current_frame": 0, "progress": 0, "status": "processing"})
 
     start_time = time.time()
@@ -212,7 +218,7 @@ def run_cv_pipeline(
                     model.track(
                         source=infer_src,
                         classes=[0],
-                        conf=0.14,
+                        conf=0.11,
                         iou=0.45,
                         imgsz=min(1088, max(320, ((max(width, height) + 31) // 32) * 32)),
                         tracker=bytetrack_cfg,
@@ -234,6 +240,9 @@ def run_cv_pipeline(
                     for bbox, tid, kp in zip(boxes, tids, kpts):
                         if is_wall_drawing_or_chart(bbox, width, height) or not homography.is_on_floorplan(bbox.tolist(), width, height):
                             continue
+                        bh_ratio = (float(bbox[3]) - float(bbox[1])) / max(1.0, float(height))
+                        if float(bbox[1]) > 0.70 * height and bh_ratio < 0.14:
+                            continue
                         role = classifier.classify(int(tid), bbox, kp, height, width, all_boxes=boxes)
                         if role == "Kid":
                             frame_behaviours[int(tid)] = beh_tracker.update_student(int(tid), bbox.tolist(), kp, height, frame_idx, frame=frame)
@@ -253,9 +262,21 @@ def run_cv_pipeline(
                         raw_track_tuples.append((pseudo_tid, rb, role))
 
                 for p_tid, p_box, p_role in anchor_mgr.update(raw_track_tuples, width, height):
+                    if float(p_box[2]) < 0.08 * width:
+                        continue
                     detected_boxes.append(p_box)
                     detected_tids.append(p_tid)
                     detected_roles.append(p_role)
+
+                cur_adults = {int(t): b for b, t, r in zip(detected_boxes, detected_tids, detected_roles) if r == "Adult"}
+                for atid, abox in cur_adults.items():
+                    last_adult_state[atid] = (abox, frame_idx)
+                if not cur_adults:
+                    for atid, (abox, seen_f) in list(last_adult_state.items()):
+                        if frame_idx - seen_f <= 60:
+                            detected_boxes.append(abox)
+                            detected_tids.append(atid)
+                            detected_roles.append("Adult")
 
                 final_boxes, final_tids, final_roles = deduplicate_detections(detected_boxes, detected_tids, detected_roles, iou_thresh=0.30)
                 last_boxes, last_tids, last_roles, last_behaviours = final_boxes, final_tids, final_roles, frame_behaviours
@@ -266,6 +287,34 @@ def run_cv_pipeline(
             stand_c = max(0, kids_c - sit_c)
             frame_kid_counts.append(kids_c)
             frame_adult_counts.append(adults_c)
+            sit_counts.append(sit_c)
+            stand_counts.append(stand_c)
+
+            # Multi-Zone Roaming (gated by Stand posture) & Teacher-Proximity Alerts
+            kid_pts, adult_pts = [], []
+            has_roaming = False
+            f_zones = {z: 0 for z in zone_counts}
+            for fb, ft, fr in zip(final_boxes, final_tids, final_roles):
+                bx, by = homography.project_footpoint(fb, width, height, out_size=720)
+                zname = homography.classify_zone(bx, by, out_size=720)
+                if zname in f_zones:
+                    f_zones[zname] += 1
+                if fr == "Kid":
+                    kid_pts.append((bx, by))
+                    is_standing = frame_behaviours.get(int(ft), "Seated") in ("Standing/Jumping", "Moving")
+                    if is_standing and zname in ("aisle_left", "aisle_right"):
+                        has_roaming = True
+                elif fr == "Adult":
+                    adult_pts.append((bx, by))
+            for z, cnt in f_zones.items():
+                zone_counts[z].append(cnt)
+            if has_roaming:
+                roaming_frames += 1
+            if adult_pts and kid_pts:
+                min_d = min(float(np.hypot(ax - kx, ay - ky)) for ax, ay in adult_pts for kx, ky in kid_pts)
+                teacher_kid_dists.append(min_d)
+                if min_d > 220.0:
+                    far_supervision_frames += 1
 
             active_trails = {int(t): list(beh_tracker.trails[int(t)]) for t in final_tids if int(t) in beh_tracker.trails and frame_behaviours.get(int(t), "Seated") in ("Standing/Jumping", "Moving")}
             roi_mode = "FULL_FLOOR" if (stand_c > 0 or len(active_trails) > 0) else "DESK_ROI"
@@ -359,6 +408,16 @@ def run_cv_pipeline(
         "safety_alerts": {
             "unattended_percent": round(100.0 * sum(1 for k, a in zip(frame_kid_counts, frame_adult_counts) if k > 0 and a == 0) / max(1, len(frame_kid_counts)), 1),
             "median_ratio": f"1:{int(np.median(frame_kid_counts)) // max(1, int(np.median(frame_adult_counts)))}" if frame_adult_counts and np.median(frame_adult_counts) > 0 else "0 Adults",
+            "roaming_percent": round(100.0 * roaming_frames / max(1, len(frame_kid_counts)), 1),
+            "far_supervision_percent": round(100.0 * far_supervision_frames / max(1, len(teacher_kid_dists)), 1) if teacher_kid_dists else 0.0,
+            "median_teacher_kid_dist_px": round(float(np.median(teacher_kid_dists)), 1) if teacher_kid_dists else 0.0,
+        },
+        "scene_snapshot": {
+            "posture_breakdown": {
+                "median_sit": int(np.median(sit_counts)) if sit_counts else 0,
+                "median_stand": int(np.median(stand_counts)) if stand_counts else 0,
+            },
+            "zone_occupancy_median": {z: int(np.median(vals)) if vals else 0 for z, vals in zone_counts.items()},
         },
         "cpu_metrics": {
             "model_weights": model_weights,
