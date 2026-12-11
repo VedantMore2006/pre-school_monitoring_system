@@ -38,7 +38,7 @@ def extract_and_autolabel(video_dir: str, dataset_dir: str, teacher_weights: str
                 break
             if idx % step == 0:
                 h, w = frame.shape[:2]
-                res = teacher.predict(frame, classes=[0], conf=0.20, imgsz=1088, verbose=False)[0]
+                res = teacher.predict(frame, classes=[0], conf=0.12, imgsz=1088, verbose=False)[0]
                 if res.boxes is not None and len(res.boxes) > 0 and res.keypoints is not None:
                     stem = f"cls_{saved:04d}"
                     cv2.imwrite(os.path.join(img_dir, f"{stem}.jpg"), frame)
@@ -87,7 +87,9 @@ def main():
     yaml_path = extract_and_autolabel(args.video_dir, args.dataset_dir)
     student = YOLO("yolov8n-pose.pt")
     student.train(data=yaml_path, epochs=args.epochs, imgsz=640, batch=16, project="Knowledge_Distillation_Colab_Setup/runs", name="v8n_distilled")
-    best_pt = "Knowledge_Distillation_Colab_Setup/runs/v8n_distilled/weights/best.pt"
+    import glob
+    matches = glob.glob("**/v8n_distilled/weights/best.pt", recursive=True)
+    best_pt = matches[0] if matches else "Knowledge_Distillation_Colab_Setup/runs/v8n_distilled/weights/best.pt"
     YOLO(best_pt).export(format="openvino", dynamic=True, int8=True, data=yaml_path)
     print("Distillation & OpenVINO INT8 export complete:", best_pt)
 
