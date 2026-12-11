@@ -7,9 +7,12 @@
 """
 
 import argparse
+import glob
 import os
 import cv2
+import numpy as np
 from ultralytics import YOLO
+from preschool_monitor.classifier import PerspectiveRoleClassifier
 
 
 def extract_and_autolabel(video_dir: str, dataset_dir: str, teacher_weights: str = "yolov8s-pose.pt", target_frames: int = 500):
@@ -25,6 +28,7 @@ def extract_and_autolabel(video_dir: str, dataset_dir: str, teacher_weights: str
     ])
     per_video = max(1, target_frames // max(1, len(videos)))
     teacher = YOLO(teacher_weights)
+    role_clf = PerspectiveRoleClassifier()
 
     saved = 0
     for vp in videos:
@@ -43,10 +47,17 @@ def extract_and_autolabel(video_dir: str, dataset_dir: str, teacher_weights: str
                     stem = f"cls_{saved:04d}"
                     cv2.imwrite(os.path.join(img_dir, f"{stem}.jpg"), frame)
                     lines = []
+                    boxes_px = res.boxes.xyxy.cpu().numpy()
                     boxes = res.boxes.xyxyn.cpu().numpy()
+                    kpts_px = res.keypoints.data.cpu().numpy()
                     kpts = res.keypoints.xyn.cpu().numpy()
                     kconf = res.keypoints.conf.cpu().numpy() if res.keypoints.conf is not None else None
+                    has_adult = False
                     for bi, b in enumerate(boxes):
+                        role = role_clf.classify(bi, boxes_px[bi], kpts_px[bi], h, w, all_boxes=boxes_px)
+                        cls_id = 1 if role == "Adult" else 0
+                        if cls_id == 1:
+                            has_adult = True
                         xc = (b[0] + b[2]) / 2.0
                         yc = (b[1] + b[3]) / 2.0
                         bw = b[2] - b[0]
@@ -56,9 +67,15 @@ def extract_and_autolabel(video_dir: str, dataset_dir: str, teacher_weights: str
                             kx, ky = kpts[bi][ki]
                             kv = 2 if (kconf is None or kconf[bi][ki] > 0.3) else 1
                             kp_vals.append(f"{kx:.6f} {ky:.6f} {kv}")
-                        lines.append(f"0 {xc:.6f} {yc:.6f} {bw:.6f} {bh:.6f} " + " ".join(kp_vals))
+                        lines.append(f"{cls_id} {xc:.6f} {yc:.6f} {bw:.6f} {bh:.6f} " + " ".join(kp_vals))
+                    lbl_txt = "\n".join(lines) + "\n"
                     with open(os.path.join(lbl_dir, f"{stem}.txt"), "w") as lf:
-                        lf.write("\n".join(lines) + "\n")
+                        lf.write(lbl_txt)
+                    # Oversample frames containing an Adult (2x) so 8N learns teachers strongly
+                    if has_adult:
+                        cv2.imwrite(os.path.join(img_dir, f"{stem}_ad.jpg"), frame)
+                        with open(os.path.join(lbl_dir, f"{stem}_ad.txt"), "w") as lf:
+                            lf.write(lbl_txt)
                     saved += 1
                     count += 1
             idx += 1
@@ -70,7 +87,7 @@ def extract_and_autolabel(video_dir: str, dataset_dir: str, teacher_weights: str
             f"path: {os.path.abspath(dataset_dir)}\n"
             "train: images/train\n"
             "val: images/train\n"
-            "names:\n  0: person\n"
+            "names:\n  0: kid\n  1: adult\n"
             "kpt_shape: [17, 3]\n"
         )
     print(f"Auto-labeled {saved} frames into {dataset_dir}")
