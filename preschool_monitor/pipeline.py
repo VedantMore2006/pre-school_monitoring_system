@@ -98,9 +98,6 @@ def run_cv_pipeline(
         model = custom_model
     elif str(model_weights).lower().startswith("rtdetr"):
         model = RTDETR(model_weights)
-    elif device == "cpu" and model_weights in ("yolov8s-pose.pt", "yolov8n-pose.pt") and os.path.exists("models/yolov8n-pose_int8_openvino_model"):
-        model = YOLO("models/yolov8n-pose_int8_openvino_model", task="pose")
-        model_weights = "models/yolov8n-pose_int8_openvino_model"
     elif device == "cpu" and model_weights == "yolov8s-pose.pt" and os.path.exists("models/yolov8s-pose_int8_openvino_model"):
         model = YOLO("models/yolov8s-pose_int8_openvino_model", task="pose")
         model_weights = "models/yolov8s-pose_int8_openvino_model"
@@ -225,7 +222,7 @@ def run_cv_pipeline(
                 results = (
                     model.track(
                         source=infer_src,
-                        classes=[0],
+                        classes=[0, 1],
                         conf=conf_thresh,
                         iou=0.45,
                         imgsz=min(1088, max(320, ((max(width, height) + 31) // 32) * 32)),
