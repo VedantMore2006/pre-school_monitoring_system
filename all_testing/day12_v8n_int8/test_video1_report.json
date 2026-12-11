@@ -1,0 +1,561 @@
+{
+  "rotation_applied": false,
+  "live_student_metrics": {
+    "p10_lowest_frame_count": 25,
+    "median_frame_count": 29,
+    "p90_highest_frame_count": 32,
+    "max_simultaneous_kids": 35
+  },
+  "adult_metrics": {
+    "active_adult_presence_percent": 9.8,
+    "median_adults": 0
+  },
+  "behaviour_summary": {
+    "state_percentages": {
+      "Seated": 33.5,
+      "Standing/Jumping": 65.5,
+      "Moving": 0.9,
+      "Head_Down": 0.0
+    },
+    "events": [
+      {
+        "time": "00:00",
+        "track_id": 5,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:00",
+        "track_id": 15,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:01",
+        "track_id": 15,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:01",
+        "track_id": 4,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:01",
+        "track_id": 3,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:01",
+        "track_id": 5,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:01",
+        "track_id": 26,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:01",
+        "track_id": 6,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:01",
+        "track_id": 186,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:01",
+        "track_id": 9,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:02",
+        "track_id": 6,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:02",
+        "track_id": 5,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:02",
+        "track_id": 3,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:02",
+        "track_id": 26,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:02",
+        "track_id": 4,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:02",
+        "track_id": 186,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:02",
+        "track_id": 14,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:02",
+        "track_id": 5,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:03",
+        "track_id": 3,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:03",
+        "track_id": 14,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:03",
+        "track_id": 14,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:03",
+        "track_id": 454,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:03",
+        "track_id": 14,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:04",
+        "track_id": 3,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:04",
+        "track_id": 260,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:04",
+        "track_id": 24,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:01",
+        "track_id": 11,
+        "event": "Left frame / doorway"
+      },
+      {
+        "time": "00:04",
+        "track_id": 4,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:01",
+        "track_id": 23,
+        "event": "Left frame / doorway"
+      },
+      {
+        "time": "00:04",
+        "track_id": 333,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:04",
+        "track_id": 14,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:05",
+        "track_id": 20,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:02",
+        "track_id": 15,
+        "event": "Left frame / doorway"
+      },
+      {
+        "time": "00:05",
+        "track_id": 681,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:05",
+        "track_id": 616,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:05",
+        "track_id": 483,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:05",
+        "track_id": 454,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:02",
+        "track_id": 141,
+        "event": "Left frame / doorway"
+      },
+      {
+        "time": "00:05",
+        "track_id": 260,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:05",
+        "track_id": 6,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      }
+    ]
+  },
+  "safety_alerts": {
+    "unattended_percent": 90.2,
+    "median_ratio": "0 Adults",
+    "roaming_percent": 96.3,
+    "far_supervision_percent": 0.0,
+    "median_teacher_kid_dist_px": 172.6
+  },
+  "scene_snapshot": {
+    "posture_breakdown": {
+      "median_sit": 19,
+      "median_stand": 9
+    },
+    "zone_occupancy_median": {
+      "teacher_front": 2,
+      "desk_row_1": 6,
+      "desk_row_2": 4,
+      "desk_row_3": 4,
+      "aisle_left": 0,
+      "aisle_right": 12
+    }
+  },
+  "exit_reentry_summary": {
+    "went_out_count": 191,
+    "came_back_count": 54,
+    "same_desk_returns": 40,
+    "returned_ids": [
+      4,
+      5,
+      7,
+      9,
+      13,
+      20,
+      141,
+      260,
+      700,
+      756,
+      848,
+      1145,
+      1159,
+      1245,
+      1309,
+      1448,
+      1549,
+      1797,
+      2169,
+      2171,
+      2221,
+      2478,
+      2806,
+      2858,
+      2860,
+      3103,
+      3113,
+      3743,
+      3944,
+      4056,
+      9000,
+      9001,
+      9002,
+      9004,
+      9007,
+      9008,
+      9009,
+      9010,
+      9011,
+      9012
+    ],
+    "events": [
+      {
+        "track_id": 9004,
+        "exited_sec": 2.7,
+        "returned_sec": 4.0,
+        "home_zone": "desk_row_1",
+        "returned_zone": "desk_row_2",
+        "same_desk": false
+      },
+      {
+        "track_id": 13,
+        "exited_sec": 3.2,
+        "returned_sec": 4.4,
+        "home_zone": "aisle_right",
+        "returned_zone": "aisle_right",
+        "same_desk": true
+      },
+      {
+        "track_id": 141,
+        "exited_sec": 3.7,
+        "returned_sec": 5.2,
+        "home_zone": "desk_row_1",
+        "returned_zone": "desk_row_1",
+        "same_desk": true
+      },
+      {
+        "track_id": 5,
+        "exited_sec": 4.4,
+        "returned_sec": 6.1,
+        "home_zone": "aisle_right",
+        "returned_zone": "aisle_right",
+        "same_desk": true
+      },
+      {
+        "track_id": 9007,
+        "exited_sec": 5.8,
+        "returned_sec": 6.9,
+        "home_zone": "desk_row_1",
+        "returned_zone": "desk_row_1",
+        "same_desk": true
+      },
+      {
+        "track_id": 9012,
+        "exited_sec": 5.8,
+        "returned_sec": 7.2,
+        "home_zone": "aisle_right",
+        "returned_zone": "aisle_right",
+        "same_desk": true
+      },
+      {
+        "track_id": 9000,
+        "exited_sec": 6.3,
+        "returned_sec": 7.7,
+        "home_zone": "desk_row_1",
+        "returned_zone": "aisle_right",
+        "same_desk": false
+      },
+      {
+        "track_id": 756,
+        "exited_sec": 6.4,
+        "returned_sec": 7.9,
+        "home_zone": "aisle_right",
+        "returned_zone": "aisle_right",
+        "same_desk": true
+      },
+      {
+        "track_id": 848,
+        "exited_sec": 6.9,
+        "returned_sec": 8.1,
+        "home_zone": "aisle_right",
+        "returned_zone": "aisle_right",
+        "same_desk": true
+      },
+      {
+        "track_id": 13,
+        "exited_sec": 5.1,
+        "returned_sec": 8.4,
+        "home_zone": "aisle_right",
+        "returned_zone": "aisle_right",
+        "same_desk": true
+      },
+      {
+        "track_id": 9000,
+        "exited_sec": 7.7,
+        "returned_sec": 8.8,
+        "home_zone": "desk_row_1",
+        "returned_zone": "desk_row_1",
+        "same_desk": true
+      },
+      {
+        "track_id": 700,
+        "exited_sec": 8.0,
+        "returned_sec": 9.1,
+        "home_zone": "desk_row_2",
+        "returned_zone": "desk_row_1",
+        "same_desk": false
+      },
+      {
+        "track_id": 9,
+        "exited_sec": 5.8,
+        "returned_sec": 9.1,
+        "home_zone": "desk_row_1",
+        "returned_zone": "desk_row_1",
+        "same_desk": true
+      },
+      {
+        "track_id": 260,
+        "exited_sec": 6.0,
+        "returned_sec": 9.1,
+        "home_zone": "desk_row_2",
+        "returned_zone": "desk_row_1",
+        "same_desk": false
+      },
+      {
+        "track_id": 9002,
+        "exited_sec": 8.4,
+        "returned_sec": 9.5,
+        "home_zone": "desk_row_1",
+        "returned_zone": "desk_row_2",
+        "same_desk": false
+      },
+      {
+        "track_id": 1448,
+        "exited_sec": 9.4,
+        "returned_sec": 10.5,
+        "home_zone": "desk_row_3",
+        "returned_zone": "desk_row_3",
+        "same_desk": true
+      },
+      {
+        "track_id": 9010,
+        "exited_sec": 9.6,
+        "returned_sec": 10.8,
+        "home_zone": "desk_row_1",
+        "returned_zone": "teacher_front",
+        "same_desk": false
+      },
+      {
+        "track_id": 1309,
+        "exited_sec": 8.2,
+        "returned_sec": 11.3,
+        "home_zone": "desk_row_1",
+        "returned_zone": "desk_row_1",
+        "same_desk": true
+      },
+      {
+        "track_id": 1549,
+        "exited_sec": 9.6,
+        "returned_sec": 11.4,
+        "home_zone": "desk_row_3",
+        "returned_zone": "desk_row_3",
+        "same_desk": true
+      },
+      {
+        "track_id": 1245,
+        "exited_sec": 10.1,
+        "returned_sec": 11.5,
+        "home_zone": "desk_row_1",
+        "returned_zone": "desk_row_1",
+        "same_desk": true
+      },
+      {
+        "track_id": 20,
+        "exited_sec": 10.4,
+        "returned_sec": 11.8,
+        "home_zone": "desk_row_2",
+        "returned_zone": "desk_row_1",
+        "same_desk": false
+      },
+      {
+        "track_id": 9000,
+        "exited_sec": 10.9,
+        "returned_sec": 12.0,
+        "home_zone": "desk_row_1",
+        "returned_zone": "desk_row_1",
+        "same_desk": true
+      },
+      {
+        "track_id": 4,
+        "exited_sec": 9.3,
+        "returned_sec": 12.4,
+        "home_zone": "desk_row_3",
+        "returned_zone": "desk_row_3",
+        "same_desk": true
+      },
+      {
+        "track_id": 1159,
+        "exited_sec": 11.0,
+        "returned_sec": 12.4,
+        "home_zone": "desk_row_2",
+        "returned_zone": "desk_row_2",
+        "same_desk": true
+      },
+      {
+        "track_id": 9010,
+        "exited_sec": 11.0,
+        "returned_sec": 13.2,
+        "home_zone": "desk_row_1",
+        "returned_zone": "aisle_right",
+        "same_desk": false
+      }
+    ]
+  },
+  "cpu_metrics": {
+    "model_weights": "yolov8n-pose_int8_openvino_model",
+    "dynamic_mode": true,
+    "avg_static_ignored_percent": 58.0,
+    "motion_active_frames_percent": 100.0,
+    "cpu_time_sec": 302.09,
+    "wall_time_sec": 107.49,
+    "avg_cpu_percent": 281.0,
+    "avg_t_core_ms": 157.57,
+    "avg_t_spatial_ms": 0.0,
+    "avg_t_io_ms": 0.0,
+    "avg_t_total_ms": 157.57,
+    "actual_fps": 6.35,
+    "ideal_core_fps": 6.35,
+    "visual_io_overhead_percent": 0.0
+  },
+  "ram_metrics": {
+    "device_total_ram_mb": 7669.9,
+    "start_rss_mb": 545.5,
+    "after_model_load_mb": 545.7,
+    "after_static_calib_mb": 870.7,
+    "peak_rss_mb": 976.6,
+    "peak_ram_percent": 12.7,
+    "spike_events": [
+      {
+        "stage": "static_geometry_calibration",
+        "package": "static_geometry_engine/numpy",
+        "rss_mb": 870.7,
+        "delta_mb": 325.0
+      }
+    ]
+  }
+}

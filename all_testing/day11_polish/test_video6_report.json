@@ -1,0 +1,303 @@
+{
+  "rotation_applied": false,
+  "live_student_metrics": {
+    "p10_lowest_frame_count": 19,
+    "median_frame_count": 22,
+    "p90_highest_frame_count": 25,
+    "max_simultaneous_kids": 28
+  },
+  "adult_metrics": {
+    "active_adult_presence_percent": 76.0,
+    "median_adults": 1
+  },
+  "behaviour_summary": {
+    "state_percentages": {
+      "Seated": 61.9,
+      "Standing/Jumping": 36.0,
+      "Moving": 1.2,
+      "Head_Down": 0.9
+    },
+    "events": [
+      {
+        "time": "00:00",
+        "track_id": 13,
+        "event": "Standing / High Activity",
+        "crop_path": "/home/vedant/pre-school_monitoring_system/outputs/crops_batch_test_video6/ev_0_13.jpg"
+      },
+      {
+        "time": "00:01",
+        "track_id": 7,
+        "event": "Standing / High Activity",
+        "crop_path": "/home/vedant/pre-school_monitoring_system/outputs/crops_batch_test_video6/ev_1_7.jpg"
+      },
+      {
+        "time": "00:01",
+        "track_id": 8,
+        "event": "Standing / High Activity",
+        "crop_path": "/home/vedant/pre-school_monitoring_system/outputs/crops_batch_test_video6/ev_2_8.jpg"
+      },
+      {
+        "time": "00:01",
+        "track_id": 16,
+        "event": "Standing / High Activity",
+        "crop_path": "/home/vedant/pre-school_monitoring_system/outputs/crops_batch_test_video6/ev_3_16.jpg"
+      },
+      {
+        "time": "00:01",
+        "track_id": 4,
+        "event": "Standing / High Activity",
+        "crop_path": "/home/vedant/pre-school_monitoring_system/outputs/crops_batch_test_video6/ev_4_4.jpg"
+      },
+      {
+        "time": "00:01",
+        "track_id": 16,
+        "event": "Standing / High Activity",
+        "crop_path": "/home/vedant/pre-school_monitoring_system/outputs/crops_batch_test_video6/ev_5_16.jpg"
+      },
+      {
+        "time": "00:01",
+        "track_id": 7,
+        "event": "Standing / High Activity",
+        "crop_path": "/home/vedant/pre-school_monitoring_system/outputs/crops_batch_test_video6/ev_6_7.jpg"
+      },
+      {
+        "time": "00:01",
+        "track_id": 5,
+        "event": "Standing / High Activity",
+        "crop_path": "/home/vedant/pre-school_monitoring_system/outputs/crops_batch_test_video6/ev_7_5.jpg"
+      },
+      {
+        "time": "00:01",
+        "track_id": 13,
+        "event": "Standing / High Activity",
+        "crop_path": "/home/vedant/pre-school_monitoring_system/outputs/crops_batch_test_video6/ev_8_13.jpg"
+      },
+      {
+        "time": "00:01",
+        "track_id": 14,
+        "event": "Standing / High Activity",
+        "crop_path": "/home/vedant/pre-school_monitoring_system/outputs/crops_batch_test_video6/ev_9_14.jpg"
+      },
+      {
+        "time": "00:01",
+        "track_id": 4,
+        "event": "Standing / High Activity",
+        "crop_path": "/home/vedant/pre-school_monitoring_system/outputs/crops_batch_test_video6/ev_10_4.jpg"
+      },
+      {
+        "time": "00:02",
+        "track_id": 6,
+        "event": "Standing / High Activity",
+        "crop_path": "/home/vedant/pre-school_monitoring_system/outputs/crops_batch_test_video6/ev_11_6.jpg"
+      },
+      {
+        "time": "00:02",
+        "track_id": 4,
+        "event": "Standing / High Activity",
+        "crop_path": "/home/vedant/pre-school_monitoring_system/outputs/crops_batch_test_video6/ev_12_4.jpg"
+      },
+      {
+        "time": "00:02",
+        "track_id": 14,
+        "event": "Standing / High Activity",
+        "crop_path": "/home/vedant/pre-school_monitoring_system/outputs/crops_batch_test_video6/ev_13_14.jpg"
+      },
+      {
+        "time": "00:03",
+        "track_id": 8,
+        "event": "Standing / High Activity",
+        "crop_path": "/home/vedant/pre-school_monitoring_system/outputs/crops_batch_test_video6/ev_14_8.jpg"
+      },
+      {
+        "time": "00:03",
+        "track_id": 13,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:04",
+        "track_id": 14,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:04",
+        "track_id": 4,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:04",
+        "track_id": 21,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:02",
+        "track_id": 15,
+        "event": "Left frame / doorway"
+      },
+      {
+        "time": "00:05",
+        "track_id": 14,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:05",
+        "track_id": 16,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:02",
+        "track_id": 1,
+        "event": "Left frame / doorway"
+      },
+      {
+        "time": "00:05",
+        "track_id": 5,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:02",
+        "track_id": 10,
+        "event": "Left frame / doorway"
+      },
+      {
+        "time": "00:05",
+        "track_id": 4,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:02",
+        "track_id": 3,
+        "event": "Left frame / doorway"
+      },
+      {
+        "time": "00:03",
+        "track_id": 22,
+        "event": "Left frame / doorway"
+      },
+      {
+        "time": "00:06",
+        "track_id": 174,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:06",
+        "track_id": 4,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:06",
+        "track_id": 8,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:06",
+        "track_id": 381,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:03",
+        "track_id": 9,
+        "event": "Left frame / doorway"
+      },
+      {
+        "time": "00:07",
+        "track_id": 381,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:07",
+        "track_id": 4,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:07",
+        "track_id": 174,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:07",
+        "track_id": 109,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:07",
+        "track_id": 381,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:04",
+        "track_id": 203,
+        "event": "Left frame / doorway"
+      },
+      {
+        "time": "00:04",
+        "track_id": 21,
+        "event": "Left frame / doorway"
+      }
+    ]
+  },
+  "safety_alerts": {
+    "unattended_percent": 24.0,
+    "median_ratio": "1:22",
+    "roaming_percent": 91.4,
+    "far_supervision_percent": 0.0,
+    "median_teacher_kid_dist_px": 13.6
+  },
+  "scene_snapshot": {
+    "posture_breakdown": {
+      "median_sit": 16,
+      "median_stand": 6
+    },
+    "zone_occupancy_median": {
+      "teacher_front": 1,
+      "desk_row_1": 4,
+      "desk_row_2": 4,
+      "desk_row_3": 4,
+      "aisle_left": 0,
+      "aisle_right": 9
+    }
+  },
+  "cpu_metrics": {
+    "model_weights": "yolov8s-pose_int8_openvino_model",
+    "dynamic_mode": true,
+    "avg_static_ignored_percent": 74.9,
+    "motion_active_frames_percent": 100.0,
+    "cpu_time_sec": 1303.39,
+    "wall_time_sec": 406.53,
+    "avg_cpu_percent": 320.6,
+    "avg_t_core_ms": 335.89,
+    "avg_t_spatial_ms": 0.0,
+    "avg_t_io_ms": 0.0,
+    "avg_t_total_ms": 335.89,
+    "actual_fps": 2.98,
+    "ideal_core_fps": 2.98,
+    "visual_io_overhead_percent": 0.0
+  },
+  "ram_metrics": {
+    "device_total_ram_mb": 7669.9,
+    "start_rss_mb": 852.5,
+    "after_model_load_mb": 852.5,
+    "after_static_calib_mb": 949.1,
+    "peak_rss_mb": 1046.6,
+    "peak_ram_percent": 13.6,
+    "spike_events": []
+  },
+  "video_file": "test_video6.mkv",
+  "processing_fps": 2.7
+}

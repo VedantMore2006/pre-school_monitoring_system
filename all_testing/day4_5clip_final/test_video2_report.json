@@ -1,0 +1,15 @@
+{
+  "rotation_applied": false,
+  "live_student_metrics": {
+    "p10_lowest_frame_count": 10,
+    "median_frame_count": 11,
+    "p90_highest_frame_count": 12,
+    "max_simultaneous_kids": 13
+  },
+  "adult_metrics": {
+    "active_adult_presence_percent": 0.0,
+    "median_adults": 0
+  },
+  "video_file": "test_video2.webm",
+  "processing_fps": 30.8
+}

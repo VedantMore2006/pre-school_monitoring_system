@@ -1,0 +1,35 @@
+{
+  "rotation_applied": false,
+  "live_student_metrics": {
+    "p10_lowest_frame_count": 9,
+    "median_frame_count": 11,
+    "p90_highest_frame_count": 11,
+    "max_simultaneous_kids": 12
+  },
+  "adult_metrics": {
+    "active_adult_presence_percent": 0.0,
+    "median_adults": 0
+  },
+  "behaviour_summary": {
+    "state_percentages": {
+      "Seated": 96.4,
+      "Standing/Jumping": 0.0,
+      "Moving": 0.0,
+      "Head_Down": 3.6
+    },
+    "events": [
+      {
+        "time": "00:05",
+        "track_id": 12,
+        "event": "Left frame / doorway"
+      },
+      {
+        "time": "00:05",
+        "track_id": 12,
+        "event": "Remained out until end of clip (~5.1s)"
+      }
+    ]
+  },
+  "video_file": "test_video2.webm",
+  "processing_fps": 23.8
+}

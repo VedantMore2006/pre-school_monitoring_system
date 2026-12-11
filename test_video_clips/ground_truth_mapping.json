@@ -1,0 +1,55 @@
+{
+  "description": "Local-only human-eye ground truth mapping for the 5 real-world feasibility test clips.",
+  "videos": {
+    "test_video1.mp4": {
+      "resolution": "1280x720",
+      "fps": 25.0,
+      "duration_sec": 47.56,
+      "layout_type": "3 diagonal columns, 4-5 rows deep + teacher desk at top-left",
+      "expected_kids_range": [29, 32],
+      "expected_kids_nominal": 30,
+      "expected_adults": 1,
+      "notes": "Kids standing/moving actively; dense back-right corner near blue wall; teacher standing at top-left."
+    },
+    "test_video2.webm": {
+      "resolution": "640x352",
+      "fps": 20.0,
+      "duration_sec": 11.05,
+      "layout_type": "3 straight columns (Left, Center, Right), 4-5 rows deep",
+      "expected_kids_range": [13, 14],
+      "expected_kids_nominal": 14,
+      "expected_adults": 0,
+      "notes": "Low resolution (640x352); kids leaning down writing; bulletin board on left wall."
+    },
+    "test_video3.mkv": {
+      "resolution": "1280x720",
+      "fps": 30.0,
+      "duration_sec": 71.70,
+      "layout_type": "3 straight columns of wooden benches, 4-5 rows deep",
+      "expected_kids_range": [19, 20],
+      "expected_kids_nominal": 19,
+      "expected_adults": 1,
+      "notes": "Exam/writing setting with heads down; 1 male teacher standing in left-center aisle; window glare at top-right."
+    },
+    "test_video4.webm": {
+      "resolution": "1080x1920",
+      "fps": 20.0,
+      "duration_sec": 15.00,
+      "layout_type": "Portrait 9:16 angled view, no formal full-room grid",
+      "expected_kids_range": [9, 10],
+      "expected_kids_nominal": 9,
+      "expected_adults": 0,
+      "notes": "AV1 codec (needs ffmpeg fallback if OpenCV fails); vertical aspect ratio; green box artifact on bottom-right."
+    },
+    "test_video5.webm": {
+      "resolution": "640x352",
+      "fps": 19.9,
+      "duration_sec": 170.50,
+      "layout_type": "90-degree rotated overhead/angled view, vertical desk columns",
+      "expected_kids_range": [12, 13],
+      "expected_kids_nominal": 13,
+      "expected_adults": 0,
+      "notes": "Rotated orientation; low resolution (640x352); heavy close-up occlusion; CP PLUS watermark."
+    }
+  }
+}

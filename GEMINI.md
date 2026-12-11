@@ -1,0 +1,16 @@
+# Project Instructions — Preschool Monitoring System
+
+## LinkedIn Content Rules (build-in-public posts)
+
+- **Images vs PDF**: LinkedIn supports up to 20 images in a single multi-image post (swipeable carousel). Default to attaching plain images directly instead of building a PDF. Only build a PDF when a genuine document format is needed — e.g. more than 20 visuals, a long data table, or content that benefits from fixed page titles/captions that a raw image carousel can't carry (a carousel has no per-page caption, so any labeling must be baked into the image itself).
+- **No emojis** in any LinkedIn post text, ever.
+- **Day-number framing**: only the actual daily build-update post (the one summarizing "today's" progress) gets "Day N" framing. Standalone deep-dive/experimentation posts (ones explaining a specific technical finding, not tied to a calendar day) must NOT carry Day N framing — they are independent and can be scheduled separately.
+- **Attachment callouts**: every post should include a short line telling the reader what's attached (e.g. "Attached below is the calibration sweep chart...") since LinkedIn doesn't caption individual carousel pages.
+- **Every post ends with an honest "Current Limitations" / "Honest Audit Findings" section** — real, specific issues, not generic disclaimers.
+- **Hashtags**: lead with the proven high-performing core set for this account — `#ComputerVision #ObjectTracking #BuildInPublic` plus `#VitalsNVectors` — validated against actual LinkedIn analytics (top 3 posts by impressions all used this combination). Avoid narrow/repeated niche tags that under-performed (`#TechCareers`, `#OpenToWork`, `#TechJobs`, `#HiringEngineers`, `#AIforGood`, `#DataScience`, `#PerformanceEngineering`, `#AIEngineering`, `#SoftwareEngineering`, `#EdgeDetection`).
+- **Post structure pattern** (derived from Vedant's highest-performing post, ~85K impressions): hook question opener -> bold category-reframe subheading -> one-line gut-punch paragraph -> labeled scannable sections (no emoji bullets) -> honest limitations section -> humble closer tying back to the hook.
+- **Scheduling**: when multiple related posts go out, space deep-dive/technical posts 2+ days apart so they don't compete with each other for reach, and don't publish a deep-dive on the same day as the daily build-update post.
+- **Pinned comments**: when a post defers deeper technical explanation to future scheduled posts, pin a comment stating that up front (not framed as answering questions already asked, since it's posted alongside the post itself) — e.g. naming which day each follow-up deep-dive will cover.
+- **Client project**: no public GitHub repo link in posts.
+- **PDF pages, when used**: must be landscape orientation, and images must be shown wholesomely (the full image visible, stretched if needed to fill the page) rather than cropped — unless a forced zoom-fill crop is explicitly requested for a single hero image.
+- **fpdf2 gotcha**: `pdf.image()` does not clip to a bounding box — drawing at a width/height larger than the intended box causes real page overflow (not just a visual crop). Pre-crop source images with PIL to the exact target aspect ratio before embedding when a box aspect differs significantly from the source image aspect.

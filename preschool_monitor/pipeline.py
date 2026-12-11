@@ -261,7 +261,7 @@ def run_cv_pipeline(
 
                 beh_tracker.check_exits(frame_idx)
 
-                if back_enhancer.has_back_row_motion(frame_infer) or (frame_idx % 45 == 0):
+                if back_enhancer.has_back_row_motion(frame_infer) or (frame_idx % 10 == 0):
                     recovered_back = back_enhancer.enhance_and_detect(model, frame_infer, detected_boxes, device)
                     for r_idx, (rb, rkp) in enumerate(recovered_back):
                         # Q2 Mentor Fix: Feed recovered boxes into raw_track_tuples for anchor confirmation (no 1-frame flicker)

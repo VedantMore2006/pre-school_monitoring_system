@@ -1,0 +1,14 @@
+{
+  "test_video1.mp4": {
+    "p10_lowest_frame_count": 13,
+    "median_frame_count": 17,
+    "p90_highest_frame_count": 20,
+    "max_simultaneous_kids": 23
+  },
+  "test_video6.mkv": {
+    "p10_lowest_frame_count": 8,
+    "median_frame_count": 10,
+    "p90_highest_frame_count": 17,
+    "max_simultaneous_kids": 21
+  }
+}

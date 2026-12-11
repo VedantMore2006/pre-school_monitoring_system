@@ -1,0 +1,131 @@
+{
+  "rotation_applied": false,
+  "live_student_metrics": {
+    "p10_lowest_frame_count": 7,
+    "median_frame_count": 10,
+    "p90_highest_frame_count": 12,
+    "max_simultaneous_kids": 14
+  },
+  "adult_metrics": {
+    "active_adult_presence_percent": 0.0,
+    "median_adults": 0
+  },
+  "behaviour_summary": {
+    "state_percentages": {
+      "Seated": 91.1,
+      "Standing/Jumping": 4.0,
+      "Moving": 4.9,
+      "Head_Down": 0.0
+    },
+    "events": [
+      {
+        "time": "00:01",
+        "track_id": 2,
+        "event": "Standing / High Activity",
+        "crop_path": "/content/preschool_monitor/outputs/crops_batch_test_video2/ev_0_2.jpg"
+      },
+      {
+        "time": "00:01",
+        "track_id": 2,
+        "event": "Standing / High Activity",
+        "crop_path": "/content/preschool_monitor/outputs/crops_batch_test_video2/ev_1_2.jpg"
+      },
+      {
+        "time": "00:01",
+        "track_id": 5,
+        "event": "Left frame / doorway"
+      },
+      {
+        "time": "00:01",
+        "track_id": 1,
+        "event": "Left frame / doorway"
+      },
+      {
+        "time": "00:05",
+        "track_id": 2,
+        "event": "Standing / High Activity",
+        "crop_path": "/content/preschool_monitor/outputs/crops_batch_test_video2/ev_4_2.jpg"
+      },
+      {
+        "time": "00:03",
+        "track_id": 16,
+        "event": "Left frame / doorway"
+      },
+      {
+        "time": "00:03",
+        "track_id": 38,
+        "event": "Left frame / doorway"
+      },
+      {
+        "time": "00:09",
+        "track_id": 232,
+        "event": "Standing / High Activity",
+        "crop_path": "/content/preschool_monitor/outputs/crops_batch_test_video2/ev_7_232.jpg"
+      },
+      {
+        "time": "00:06",
+        "track_id": 6,
+        "event": "Left frame / doorway"
+      },
+      {
+        "time": "00:09",
+        "track_id": 19,
+        "event": "Standing / High Activity",
+        "crop_path": "/content/preschool_monitor/outputs/crops_batch_test_video2/ev_9_19.jpg"
+      },
+      {
+        "time": "00:09",
+        "track_id": 6,
+        "event": "Returned to room (was out ~3.3s)"
+      },
+      {
+        "time": "00:10",
+        "track_id": 19,
+        "event": "Standing / High Activity",
+        "crop_path": "/content/preschool_monitor/outputs/crops_batch_test_video2/ev_11_19.jpg"
+      },
+      {
+        "time": "00:01",
+        "track_id": 5,
+        "event": "Remained out until end of clip (~9.9s)"
+      },
+      {
+        "time": "00:01",
+        "track_id": 1,
+        "event": "Remained out until end of clip (~9.2s)"
+      },
+      {
+        "time": "00:03",
+        "track_id": 16,
+        "event": "Remained out until end of clip (~7.7s)"
+      },
+      {
+        "time": "00:03",
+        "track_id": 38,
+        "event": "Remained out until end of clip (~7.0s)"
+      }
+    ]
+  },
+  "safety_alerts": {
+    "unattended_percent": 100.0,
+    "median_ratio": "0 Adults"
+  },
+  "cpu_metrics": {
+    "model_weights": "yolov8s-pose.pt",
+    "dynamic_mode": true,
+    "avg_static_ignored_percent": 89.6,
+    "motion_active_frames_percent": 100.0,
+    "cpu_time_sec": 54.99,
+    "wall_time_sec": 35.07,
+    "avg_cpu_percent": 156.8,
+    "avg_t_core_ms": 80.04,
+    "avg_t_spatial_ms": 32.67,
+    "avg_t_io_ms": 32.27,
+    "avg_t_total_ms": 144.99,
+    "actual_fps": 6.9,
+    "ideal_core_fps": 12.49,
+    "visual_io_overhead_percent": 44.8
+  },
+  "video_file": "test_video2.webm",
+  "processing_fps": 6.2
+}

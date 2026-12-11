@@ -1,0 +1,225 @@
+{
+  "rotation_applied": false,
+  "live_student_metrics": {
+    "p10_lowest_frame_count": 22,
+    "median_frame_count": 28,
+    "p90_highest_frame_count": 31,
+    "max_simultaneous_kids": 34
+  },
+  "adult_metrics": {
+    "active_adult_presence_percent": 0.1,
+    "median_adults": 0
+  },
+  "behaviour_summary": {
+    "state_percentages": {
+      "Seated": 68.4,
+      "Standing/Jumping": 30.3,
+      "Moving": 0.4,
+      "Head_Down": 0.9
+    },
+    "events": [
+      {
+        "time": "00:03",
+        "track_id": 15,
+        "event": "Standing / High Activity"
+      },
+      {
+        "time": "00:04",
+        "track_id": 15,
+        "event": "Standing / High Activity"
+      },
+      {
+        "time": "00:07",
+        "track_id": 15,
+        "event": "Standing / High Activity"
+      },
+      {
+        "time": "00:05",
+        "track_id": 10,
+        "event": "Left frame / doorway"
+      },
+      {
+        "time": "00:08",
+        "track_id": 96,
+        "event": "Standing / High Activity"
+      },
+      {
+        "time": "00:09",
+        "track_id": 10,
+        "event": "Returned to room (was out ~3.9s)"
+      },
+      {
+        "time": "00:09",
+        "track_id": 10,
+        "event": "Standing / High Activity"
+      },
+      {
+        "time": "00:12",
+        "track_id": 5,
+        "event": "Standing / High Activity"
+      },
+      {
+        "time": "00:12",
+        "track_id": 13,
+        "event": "Standing / High Activity"
+      },
+      {
+        "time": "00:09",
+        "track_id": 96,
+        "event": "Left frame / doorway"
+      },
+      {
+        "time": "00:09",
+        "track_id": 10,
+        "event": "Left frame / doorway"
+      },
+      {
+        "time": "00:13",
+        "track_id": 10,
+        "event": "Returned to room (was out ~3.2s)"
+      },
+      {
+        "time": "00:10",
+        "track_id": 15,
+        "event": "Left frame / doorway"
+      },
+      {
+        "time": "00:10",
+        "track_id": 351,
+        "event": "Left frame / doorway"
+      },
+      {
+        "time": "00:10",
+        "track_id": 14,
+        "event": "Left frame / doorway"
+      },
+      {
+        "time": "00:11",
+        "track_id": 19,
+        "event": "Left frame / doorway"
+      },
+      {
+        "time": "00:12",
+        "track_id": 16,
+        "event": "Left frame / doorway"
+      },
+      {
+        "time": "00:12",
+        "track_id": 87,
+        "event": "Left frame / doorway"
+      },
+      {
+        "time": "00:14",
+        "track_id": 6,
+        "event": "Left frame / doorway"
+      },
+      {
+        "time": "00:17",
+        "track_id": 19,
+        "event": "Returned to room (was out ~6.0s)"
+      },
+      {
+        "time": "00:17",
+        "track_id": 571,
+        "event": "Standing / High Activity"
+      },
+      {
+        "time": "00:18",
+        "track_id": 6,
+        "event": "Returned to room (was out ~3.6s)"
+      },
+      {
+        "time": "00:15",
+        "track_id": 605,
+        "event": "Left frame / doorway"
+      },
+      {
+        "time": "00:15",
+        "track_id": 604,
+        "event": "Left frame / doorway"
+      },
+      {
+        "time": "00:18",
+        "track_id": 3,
+        "event": "Standing / High Activity"
+      },
+      {
+        "time": "00:16",
+        "track_id": 10,
+        "event": "Left frame / doorway"
+      },
+      {
+        "time": "00:16",
+        "track_id": 52,
+        "event": "Left frame / doorway"
+      },
+      {
+        "time": "00:19",
+        "track_id": 52,
+        "event": "Returned to room (was out ~3.0s)"
+      },
+      {
+        "time": "00:16",
+        "track_id": 12,
+        "event": "Left frame / doorway"
+      },
+      {
+        "time": "00:16",
+        "track_id": 1,
+        "event": "Left frame / doorway"
+      },
+      {
+        "time": "00:19",
+        "track_id": 6,
+        "event": "Standing / High Activity"
+      },
+      {
+        "time": "00:16",
+        "track_id": 13,
+        "event": "Left frame / doorway"
+      },
+      {
+        "time": "00:20",
+        "track_id": 6,
+        "event": "Standing / High Activity"
+      },
+      {
+        "time": "00:21",
+        "track_id": 947,
+        "event": "Standing / High Activity"
+      },
+      {
+        "time": "00:18",
+        "track_id": 641,
+        "event": "Left frame / doorway"
+      },
+      {
+        "time": "00:21",
+        "track_id": 420,
+        "event": "Standing / High Activity"
+      },
+      {
+        "time": "00:22",
+        "track_id": 3,
+        "event": "Standing / High Activity"
+      },
+      {
+        "time": "00:22",
+        "track_id": 571,
+        "event": "Standing / High Activity"
+      },
+      {
+        "time": "00:22",
+        "track_id": 938,
+        "event": "Standing / High Activity"
+      },
+      {
+        "time": "00:22",
+        "track_id": 641,
+        "event": "Returned to room (was out ~3.9s)"
+      }
+    ]
+  },
+  "video_file": "test_video6.mkv",
+  "processing_fps": 8.0
+}

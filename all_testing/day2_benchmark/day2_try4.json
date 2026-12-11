@@ -1,0 +1,117 @@
+{
+  "ground_truth_target": 28,
+  "live_student_metrics": {
+    "p10_lowest_frame_count": 30,
+    "median_frame_count": 33,
+    "p90_highest_frame_count": 36,
+    "max_simultaneous_kids": 40
+  },
+  "adult_metrics": {
+    "active_adult_presence_percent": 42.1,
+    "median_adults": 0
+  },
+  "false_positive_checks": {
+    "wall_poster_detections": 0,
+    "status": "CLEAN"
+  },
+  "weak_zones_needing_tuning": [
+    "L2_row2_left",
+    "L1_front_left",
+    "C2_row2_center",
+    "R2_row2_right",
+    "R1_front_right"
+  ],
+  "zone_spatial_breakdown": {
+    "L4_back_left_window": {
+      "expected": 2,
+      "mean_detected": 2.77,
+      "max_detected": 5,
+      "coverage": 1.39,
+      "status": "PASS"
+    },
+    "L3_row3_left": {
+      "expected": 2,
+      "mean_detected": 2.22,
+      "max_detected": 5,
+      "coverage": 1.11,
+      "status": "PASS"
+    },
+    "L2_row2_left": {
+      "expected": 2,
+      "mean_detected": 0.59,
+      "max_detected": 2,
+      "coverage": 0.29,
+      "status": "FAIL"
+    },
+    "L1_front_left": {
+      "expected": 2,
+      "mean_detected": 1.35,
+      "max_detected": 2,
+      "coverage": 0.68,
+      "status": "WARNING"
+    },
+    "C4_back_center_wall": {
+      "expected": 2,
+      "mean_detected": 4.55,
+      "max_detected": 8,
+      "coverage": 2.27,
+      "status": "PASS"
+    },
+    "C3_row3_center": {
+      "expected": 2,
+      "mean_detected": 4.3,
+      "max_detected": 7,
+      "coverage": 2.15,
+      "status": "PASS"
+    },
+    "C2_row2_center": {
+      "expected": 3,
+      "mean_detected": 0.96,
+      "max_detected": 2,
+      "coverage": 0.32,
+      "status": "FAIL"
+    },
+    "C1_front_center": {
+      "expected": 3,
+      "mean_detected": 2.19,
+      "max_detected": 4,
+      "coverage": 0.73,
+      "status": "PASS"
+    },
+    "R4_back_right_chart": {
+      "expected": 2,
+      "mean_detected": 4.57,
+      "max_detected": 9,
+      "coverage": 2.29,
+      "status": "PASS"
+    },
+    "R3_row3_right": {
+      "expected": 2,
+      "mean_detected": 2.57,
+      "max_detected": 7,
+      "coverage": 1.28,
+      "status": "PASS"
+    },
+    "R2_row2_right": {
+      "expected": 2,
+      "mean_detected": 1.05,
+      "max_detected": 4,
+      "coverage": 0.53,
+      "status": "WARNING"
+    },
+    "R1_front_right": {
+      "expected": 2,
+      "mean_detected": 0.78,
+      "max_detected": 2,
+      "coverage": 0.39,
+      "status": "FAIL"
+    },
+    "WALL_FP_chart": {
+      "expected": 0,
+      "mean_detected": 0.0,
+      "max_detected": 0,
+      "coverage": 0.0,
+      "status": "FAIL"
+    }
+  }
+}

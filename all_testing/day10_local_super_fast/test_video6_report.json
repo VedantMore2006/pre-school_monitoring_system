@@ -1,0 +1,289 @@
+{
+  "rotation_applied": false,
+  "live_student_metrics": {
+    "p10_lowest_frame_count": 15,
+    "median_frame_count": 18,
+    "p90_highest_frame_count": 21,
+    "max_simultaneous_kids": 25
+  },
+  "adult_metrics": {
+    "active_adult_presence_percent": 32.0,
+    "median_adults": 0
+  },
+  "behaviour_summary": {
+    "state_percentages": {
+      "Seated": 58.3,
+      "Standing/Jumping": 37.9,
+      "Moving": 2.6,
+      "Head_Down": 1.1
+    },
+    "events": [
+      {
+        "time": "00:01",
+        "track_id": 44,
+        "event": "Standing / High Activity",
+        "crop_path": "/home/vedant/pre-school_monitoring_system/outputs/crops_batch_test_video6/ev_0_44.jpg"
+      },
+      {
+        "time": "00:01",
+        "track_id": 45,
+        "event": "Standing / High Activity",
+        "crop_path": "/home/vedant/pre-school_monitoring_system/outputs/crops_batch_test_video6/ev_1_45.jpg"
+      },
+      {
+        "time": "00:01",
+        "track_id": 36,
+        "event": "Standing / High Activity",
+        "crop_path": "/home/vedant/pre-school_monitoring_system/outputs/crops_batch_test_video6/ev_2_36.jpg"
+      },
+      {
+        "time": "00:01",
+        "track_id": 32,
+        "event": "Standing / High Activity",
+        "crop_path": "/home/vedant/pre-school_monitoring_system/outputs/crops_batch_test_video6/ev_3_32.jpg"
+      },
+      {
+        "time": "00:01",
+        "track_id": 35,
+        "event": "Standing / High Activity",
+        "crop_path": "/home/vedant/pre-school_monitoring_system/outputs/crops_batch_test_video6/ev_4_35.jpg"
+      },
+      {
+        "time": "00:01",
+        "track_id": 33,
+        "event": "Standing / High Activity",
+        "crop_path": "/home/vedant/pre-school_monitoring_system/outputs/crops_batch_test_video6/ev_5_33.jpg"
+      },
+      {
+        "time": "00:01",
+        "track_id": 42,
+        "event": "Standing / High Activity",
+        "crop_path": "/home/vedant/pre-school_monitoring_system/outputs/crops_batch_test_video6/ev_6_42.jpg"
+      },
+      {
+        "time": "00:02",
+        "track_id": 44,
+        "event": "Standing / High Activity",
+        "crop_path": "/home/vedant/pre-school_monitoring_system/outputs/crops_batch_test_video6/ev_7_44.jpg"
+      },
+      {
+        "time": "00:02",
+        "track_id": 32,
+        "event": "Standing / High Activity",
+        "crop_path": "/home/vedant/pre-school_monitoring_system/outputs/crops_batch_test_video6/ev_8_32.jpg"
+      },
+      {
+        "time": "00:02",
+        "track_id": 41,
+        "event": "Standing / High Activity",
+        "crop_path": "/home/vedant/pre-school_monitoring_system/outputs/crops_batch_test_video6/ev_9_41.jpg"
+      },
+      {
+        "time": "00:02",
+        "track_id": 42,
+        "event": "Standing / High Activity",
+        "crop_path": "/home/vedant/pre-school_monitoring_system/outputs/crops_batch_test_video6/ev_10_42.jpg"
+      },
+      {
+        "time": "00:03",
+        "track_id": 36,
+        "event": "Standing / High Activity",
+        "crop_path": "/home/vedant/pre-school_monitoring_system/outputs/crops_batch_test_video6/ev_11_36.jpg"
+      },
+      {
+        "time": "00:03",
+        "track_id": 44,
+        "event": "Standing / High Activity",
+        "crop_path": "/home/vedant/pre-school_monitoring_system/outputs/crops_batch_test_video6/ev_12_44.jpg"
+      },
+      {
+        "time": "00:04",
+        "track_id": 42,
+        "event": "Standing / High Activity",
+        "crop_path": "/home/vedant/pre-school_monitoring_system/outputs/crops_batch_test_video6/ev_13_42.jpg"
+      },
+      {
+        "time": "00:04",
+        "track_id": 52,
+        "event": "Standing / High Activity",
+        "crop_path": "/home/vedant/pre-school_monitoring_system/outputs/crops_batch_test_video6/ev_14_52.jpg"
+      },
+      {
+        "time": "00:05",
+        "track_id": 42,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:05",
+        "track_id": 33,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:02",
+        "track_id": 38,
+        "event": "Left frame / doorway"
+      },
+      {
+        "time": "00:05",
+        "track_id": 32,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:05",
+        "track_id": 32,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:03",
+        "track_id": 51,
+        "event": "Left frame / doorway"
+      },
+      {
+        "time": "00:06",
+        "track_id": 32,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:06",
+        "track_id": 36,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:03",
+        "track_id": 39,
+        "event": "Left frame / doorway"
+      },
+      {
+        "time": "00:03",
+        "track_id": 37,
+        "event": "Left frame / doorway"
+      },
+      {
+        "time": "00:03",
+        "track_id": 541,
+        "event": "Left frame / doorway"
+      },
+      {
+        "time": "00:07",
+        "track_id": 42,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:07",
+        "track_id": 41,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:07",
+        "track_id": 36,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:08",
+        "track_id": 32,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:09",
+        "track_id": 32,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:09",
+        "track_id": 36,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:09",
+        "track_id": 45,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:10",
+        "track_id": 34,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:10",
+        "track_id": 42,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:11",
+        "track_id": 36,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:12",
+        "track_id": 52,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:13",
+        "track_id": 42,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:13",
+        "track_id": 35,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      },
+      {
+        "time": "00:13",
+        "track_id": 36,
+        "event": "Standing / High Activity",
+        "crop_path": null
+      }
+    ]
+  },
+  "safety_alerts": {
+    "unattended_percent": 68.0,
+    "median_ratio": "0 Adults"
+  },
+  "cpu_metrics": {
+    "model_weights": "yolov8s-pose.pt",
+    "dynamic_mode": true,
+    "avg_static_ignored_percent": 74.9,
+    "motion_active_frames_percent": 100.0,
+    "cpu_time_sec": 6696.29,
+    "wall_time_sec": 1222.2,
+    "avg_cpu_percent": 547.9,
+    "avg_t_core_ms": 1058.45,
+    "avg_t_spatial_ms": 0.0,
+    "avg_t_io_ms": 0.0,
+    "avg_t_total_ms": 1058.45,
+    "actual_fps": 0.94,
+    "ideal_core_fps": 0.94,
+    "visual_io_overhead_percent": 0.0
+  },
+  "ram_metrics": {
+    "device_total_ram_mb": 7670.0,
+    "start_rss_mb": 647.4,
+    "after_model_load_mb": 757.9,
+    "after_static_calib_mb": 168.4,
+    "peak_rss_mb": 758.5,
+    "peak_ram_percent": 9.9,
+    "spike_events": []
+  },
+  "video_file": "test_video6.mkv",
+  "processing_fps": 0.9
+}

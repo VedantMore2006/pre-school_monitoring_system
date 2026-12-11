@@ -1,0 +1,110 @@
+{
+  "rotation_applied": false,
+  "live_student_metrics": {
+    "p10_lowest_frame_count": 8,
+    "median_frame_count": 10,
+    "p90_highest_frame_count": 11,
+    "max_simultaneous_kids": 12
+  },
+  "adult_metrics": {
+    "active_adult_presence_percent": 0.0,
+    "median_adults": 0
+  },
+  "behaviour_summary": {
+    "state_percentages": {
+      "Seated": 40.9,
+      "Standing/Jumping": 58.7,
+      "Moving": 0.5,
+      "Head_Down": 0.0
+    },
+    "events": [
+      {
+        "time": "00:02",
+        "track_id": 7,
+        "event": "Standing / High Activity"
+      },
+      {
+        "time": "00:04",
+        "track_id": 2,
+        "event": "Standing / High Activity"
+      },
+      {
+        "time": "00:04",
+        "track_id": 7,
+        "event": "Standing / High Activity"
+      },
+      {
+        "time": "00:04",
+        "track_id": 6,
+        "event": "Standing / High Activity"
+      },
+      {
+        "time": "00:05",
+        "track_id": 33,
+        "event": "Standing / High Activity"
+      },
+      {
+        "time": "00:05",
+        "track_id": 9,
+        "event": "Standing / High Activity"
+      },
+      {
+        "time": "00:06",
+        "track_id": 9,
+        "event": "Standing / High Activity"
+      },
+      {
+        "time": "00:06",
+        "track_id": 7,
+        "event": "Standing / High Activity"
+      },
+      {
+        "time": "00:09",
+        "track_id": 1,
+        "event": "Standing / High Activity"
+      },
+      {
+        "time": "00:11",
+        "track_id": 7,
+        "event": "Standing / High Activity"
+      },
+      {
+        "time": "00:11",
+        "track_id": 2,
+        "event": "Standing / High Activity"
+      },
+      {
+        "time": "00:08",
+        "track_id": 9,
+        "event": "Left frame / doorway"
+      },
+      {
+        "time": "00:09",
+        "track_id": 5,
+        "event": "Left frame / doorway"
+      },
+      {
+        "time": "00:11",
+        "track_id": 33,
+        "event": "Left frame / doorway"
+      },
+      {
+        "time": "00:08",
+        "track_id": 9,
+        "event": "Remained out until end of clip (~6.6s)"
+      },
+      {
+        "time": "00:09",
+        "track_id": 5,
+        "event": "Remained out until end of clip (~5.6s)"
+      },
+      {
+        "time": "00:11",
+        "track_id": 33,
+        "event": "Remained out until end of clip (~3.1s)"
+      }
+    ]
+  },
+  "video_file": "test_video4.webm",
+  "processing_fps": 4.4
+}

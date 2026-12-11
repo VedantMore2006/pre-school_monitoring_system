@@ -1,0 +1,32 @@
+{
+  "test_video1.mp4": {
+    "p10_lowest_frame_count": 23,
+    "median_frame_count": 27,
+    "p90_highest_frame_count": 31,
+    "max_simultaneous_kids": 35
+  },
+  "test_video2.webm": {
+    "p10_lowest_frame_count": 10,
+    "median_frame_count": 11,
+    "p90_highest_frame_count": 12,
+    "max_simultaneous_kids": 13
+  },
+  "test_video3.mkv": {
+    "p10_lowest_frame_count": 19,
+    "median_frame_count": 21,
+    "p90_highest_frame_count": 22,
+    "max_simultaneous_kids": 25
+  },
+  "test_video4.webm": {
+    "p10_lowest_frame_count": 8,
+    "median_frame_count": 10,
+    "p90_highest_frame_count": 11,
+    "max_simultaneous_kids": 13
+  },
+  "test_video5.webm": {
+    "p10_lowest_frame_count": 12,
+    "median_frame_count": 13,
+    "p90_highest_frame_count": 14,
+    "max_simultaneous_kids": 16
+  }
+}
